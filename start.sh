@@ -75,6 +75,10 @@ COUNT=0
 BACKEND_UP=false
 
 while [ $COUNT -lt $MAX_RETRIES ]; do
+    if ! kill -0 $BACKEND_PID 2>/dev/null; then
+        echo -e "${RED}✗ Backend process exited unexpectedly.${NC}"
+        break
+    fi
     if curl -s http://localhost:5001/api/health >/dev/null 2>&1; then
         BACKEND_UP=true
         break
