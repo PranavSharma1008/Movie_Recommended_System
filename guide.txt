@@ -1,0 +1,194 @@
+================================================================================
+MOVIE+ (CINEPULSE) — COMPLETE PROJECT FILE GUIDE
+================================================================================
+
+Quick Summary
+-------------
+- Frontend (UI):        index.html + src/          (React 18 + Vite 6, port 5173)
+- Backend (REST API):   server/                    (Node.js + Express 4, port 5001)
+- Database (MongoDB):   cinepulse_db               (port 27017, schemas in server/models/)
+- ML Pipeline (Python): ml_pipeline/               (Scikit-Learn TF-IDF, KNN, Ridge, K-Means, PCA)
+- Automated Tests:      tests/ + server/tests/     (Vitest, Supertest, Playwright)
+
+
+================================================================================
+1. DATABASE LAYER (Where Your Data Lives)
+================================================================================
+Your database is MongoDB (database name: cinepulse_db), running locally on
+port 27017 or inside Docker (container: cinepulse-mongodb, volume: mongo_data).
+MongoDB does not store a .db file inside the project folder; instead, these
+files connect to it, define its collections, and populate its records:
+
+- server/config/db.js
+  Connects Mongoose to MONGO_URI (default: mongodb://127.0.0.1:27017/cinepulse_db)
+  with 3 retry attempts and automatic fallback handling if MongoDB is offline.
+
+- server/models/User.js
+  User collection schema: name, email, hashed password (Bcrypt pre-save hook),
+  role ('user' or 'admin'), isVerified, OTP verification fields, avatar URL,
+  and favoriteGenres. Also defines matchPassword() and JWT token methods.
+
+- server/models/Movie.js
+  Movie collection schema: id, tmdbId, title, tagline, year, rating, voteCount,
+  certification, runtime, runtimeMinutes, genres, director, writer, description,
+  cast (name, role, avatar), poster, backdrop, trailerId, similarityKeywords,
+  language, and category flags (trending, popular, topRated, recentlyReleased).
+
+- server/models/Rating.js
+  Rating collection schema: links userId (ObjectId ref User) and movieId with a
+  1 to 5 star rating. Enforces one rating per user per movie via a unique index.
+
+- server/models/Watchlist.js
+  Watchlist collection schema: tracks userId, movieId, inWatchlist (boolean),
+  watched (boolean), and watchedAt timestamp. Unique per user and movie.
+
+- server/data/moviesSeed.json
+  Seed dataset of 1,094 movies synced from TMDB. Used to populate MongoDB and
+  as a backend JSON fallback when MongoDB is not running.
+
+- server/utils/seeder.js
+  Database seeding script (`npm run seed` inside server/). Clears existing
+  collections, inserts moviesSeed.json into MongoDB, and trains the KNN engine.
+
+- server/uploads/
+  Local storage directory for user-uploaded profile avatar images, served by
+  Express at /uploads.
+
+- docker-compose.yml
+  Defines the `mongodb` service (mongo:7.0 image) with persistent `mongo_data`
+  and `uploads_data` Docker volumes.
+
+
+================================================================================
+2. FRONTEND LAYER (React UI — Root + src/)
+================================================================================
+Your frontend lives in index.html and src/ (there is no folder named "frontend").
+
+Root Frontend Files:
+- index.html               HTML entry file with <div id="root"> and /src/main.jsx
+- package.json             Frontend packages (react, react-router-dom, lucide-react, vite, tailwindcss, vitest, playwright)
+- package-lock.json        Locked frontend dependency tree
+- vite.config.js           Vite config (port 5173); proxies /api and /uploads to http://localhost:5001
+- tailwind.config.js       Tailwind CSS theme configuration
+- postcss.config.js        PostCSS plugins configuration
+- dist/                    Generated production build (`npm run build`)
+
+src/ Entry & Core:
+- src/main.jsx             Mounts React <App /> wrapped in <ErrorBoundary />
+- src/App.jsx              Sets up ToastProvider, AuthProvider, MovieProvider, and React Router routes
+- src/index.css            Global styles and Tailwind CSS directives
+
+src/pages/ (Full Page Views):
+- src/pages/HomePage.jsx             Home landing page with hero banner and movie carousels
+- src/pages/DiscoverPage.jsx         Catalog browser with genre/rating filters, sorting, and live TMDB search
+- src/pages/MovieDetailsPage.jsx     Movie info, cast, YouTube trailer modal trigger, and similar movies
+- src/pages/RecommendationsPage.jsx  Personalized KNN recommendations, genre preferences, and actor spotlight
+- src/pages/WatchlistPage.jsx        Saved watchlist and watched movies management
+- src/pages/ProfilePage.jsx          User profile, favorite genres, and avatar upload
+- src/pages/LoginPage.jsx            Sign in, registration, and email OTP verification
+
+src/components/ (Reusable UI Components):
+- src/components/Navbar.jsx            Top navigation bar and links
+- src/components/Footer.jsx            Page footer
+- src/components/HeroBanner.jsx        Featured movie hero banner
+- src/components/MovieCard.jsx         Individual movie card with quick actions
+- src/components/MovieCarousel.jsx     Horizontal scrolling movie row
+- src/components/MovieGrid.jsx         Responsive grid layout of MovieCards
+- src/components/MoviePoster.jsx       Poster image component with fallback handling
+- src/components/GenreFilter.jsx       Genre filter chips
+- src/components/SearchBar.jsx         Search input component
+- src/components/GlobalSearchModal.jsx Cmd+K / Ctrl+K global search modal
+- src/components/TrailerModal.jsx      YouTube trailer embed modal
+- src/components/BrandLogo.jsx         App logo component
+- src/components/ErrorBoundary.jsx     Catches React runtime errors cleanly
+
+src/context/ (Global State):
+- src/context/AuthContext.jsx          Authenticated user state, JWT token, login/logout/profile actions
+- src/context/MovieContext.jsx         Movies list, watchlist, watched history, ratings, recommendations
+- src/context/ToastContext.jsx         Toast notification state
+
+src/services/, src/data/, src/utils/:
+- src/services/api.js                  HTTP client calling /api/* endpoints with local fallback support
+- src/data/moviesData.js               Frontend local fallback dataset (synced with moviesSeed.json)
+- src/utils/recommendationEngine.js    Client-side TF-IDF + Cosine KNN fallback recommender
+- src/utils/searchHelper.js            Case-insensitive ranking and actor/director alias search (e.g. srk, nolan)
+
+
+================================================================================
+3. BACKEND LAYER (Node.js + Express REST API — server/)
+================================================================================
+- server/server.js                     Main Express app (port 5001): Helmet, CORS, rate limit, /uploads static serving, /api/health, route mounting, DB connect, KNN pre-training
+- server/package.json                  Backend dependencies and scripts (start, dev, seed, test)
+- server/Dockerfile                    Docker image definition for the backend container
+- server/.env / server/.env.example    Environment configuration (PORT, MONGO_URI, JWT_SECRET, CLIENT_URL, TMDB_API_KEY, SMTP)
+
+server/config/:
+- server/config/env.js                 Loads server/.env configuration early
+- server/config/db.js                  MongoDB connection logic
+- server/config/logger.js              Winston logger with sensitive-field redaction and daily log rotation
+
+server/routes/ (API URL Mapping):
+- server/routes/authRoutes.js            /api/auth/* (register, verify-email, login, verify-login-otp, resend-otp, me, profile)
+- server/routes/movieRoutes.js           /api/movies/* (list/filter, genres, live TMDB search, detail by id, admin sync)
+- server/routes/recommendationRoutes.js  /api/recommendations/* (personalized feed, similar/:id)
+- server/routes/watchlistRoutes.js       /api/watchlist/* (get, toggle watchlist, toggle watched, rate)
+- server/routes/uploadRoutes.js          /api/upload/* (avatar upload)
+
+server/controllers/ (Business Logic):
+- server/controllers/authController.js
+- server/controllers/movieController.js
+- server/controllers/recommendationController.js
+- server/controllers/watchlistController.js
+- server/controllers/uploadController.js
+
+server/middleware/:
+- server/middleware/authMiddleware.js    JWT Bearer verification & admin role check
+- server/middleware/errorMiddleware.js   404 notFound and centralized errorHandler
+- server/middleware/rateLimiter.js       Express rate limiting for /api endpoints
+- server/middleware/uploadMiddleware.js  Multer configuration for avatar file uploads
+
+server/services/, server/utils/, server/scripts/, server/postman/:
+- server/services/tmdbService.js         TMDB v3 API integration (api.tmdb.org + api.themoviedb.org fallback), live search, bulk sync, MongoDB upserts
+- server/utils/knnRecommender.js         In-memory TF-IDF + L2-normalized Cosine KNN engine
+- server/utils/emailService.js           Nodemailer SMTP email service for OTP codes
+- server/utils/seeder.js                 MongoDB seed script
+- server/scripts/syncTMDBStatic.js       Fetches expanded TMDB catalog and updates moviesSeed.json, movies_dataset.json, moviesData.js, and MongoDB
+- server/postman/cinepulse_api.json      Postman collection for API testing
+
+
+================================================================================
+4. MACHINE LEARNING PIPELINE (ml_pipeline/)
+================================================================================
+Offline Python data-science workflow matching the production recommender:
+
+- ml_pipeline/data/movies_dataset.json       1,094-movie JSON dataset (matches moviesSeed.json)
+- ml_pipeline/train_recommender.py           Python script running TF-IDF vectorization, Ridge regression, Cosine KNN, Precision@K evaluation, K-Means clustering, and PCA
+- ml_pipeline/movie_recommendation_knn.ipynb Jupyter Notebook demonstrating the pipeline step by step
+- ml_pipeline/output/movie_features_knn.json Generated metrics/features output JSON
+- ml_pipeline/requirements.txt               Python dependencies (numpy, pandas, scikit-learn, matplotlib, scipy)
+
+
+================================================================================
+5. TESTS, LAUNCH SCRIPTS, LOGS & DEVOPS
+================================================================================
+Tests:
+- tests/unit/recommender.test.js       Unit tests for the KNN recommender
+- tests/unit/sanitization.test.js      Unit tests for input sanitization
+- tests/unit/searchHelper.test.js      Unit tests for search ranking and actor aliases
+- tests/unit/userAuth.test.js          Unit tests for user authentication helpers
+- tests/e2e/smoke.spec.js              Playwright browser end-to-end smoke tests
+- playwright.config.js                 Playwright runner configuration
+- test-results/                        Playwright test execution artifacts
+- server/tests/api.test.js             Supertest backend API integration tests
+
+Launch & CI/CD:
+- start.sh                             One-command macOS/Linux script: checks/starts MongoDB, installs missing deps, starts backend (:5001) and frontend (:5173)
+- docker-compose.yml                   Runs MongoDB + Backend containers together
+- .dockerignore                        Files excluded from Docker build context
+- .github/workflows/                   GitHub Actions CI workflow directory
+
+Logs & Tooling:
+- logs/ and server/logs/               Daily rotating Winston log files (cinepulse-YYYY-MM-DD.log)
+- .gitignore                           Git ignored paths
+- .prettierrc                          Code formatting rules
+- node_modules/ & server/node_modules/ Installed npm packages (third-party libraries)

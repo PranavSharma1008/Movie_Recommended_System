@@ -1,17 +1,14 @@
 #!/usr/bin/env python3
 """
-CinePulse Academic Machine Learning Pipeline
-Aligned with Course Handout (Lectures 1–30)
+CinePulse Machine Learning Pipeline
 
-Demonstrates:
-- Lect 7-9:   NumPy, Pandas, Scikit-Learn Development Workflow
-- Lect 10-12: Data Preprocessing & Feature Engineering (TF-IDF Vectorization)
-- Lect 13-15: Supervised Learning - Regression (Rating Prediction, MAE, MSE, RMSE, R2)
-- Lect 16-18: Supervised / Nearest Neighbors - K-Nearest Neighbors (KNN) with Cosine Distance
-- Lect 19-21: Model Evaluation & Validation (Precision@K, Recall@K, Confusion Matrix)
-- Lect 22-24: Unsupervised Learning - K-Means Clustering & Silhouette Score
-- Lect 25-27: Recommendation Systems & Dimensionality Reduction (PCA)
-- Lect 28-30: Reinforcement Preference Adaptation Loop
+Stages:
+- Data loading and preprocessing (TF-IDF vectorization)
+- Ridge regression for rating prediction (MAE, MSE, RMSE, R2)
+- Content-based K-Nearest Neighbors (KNN) with cosine distance
+- Top-K evaluation (Precision@K, Recall@K, F1-score)
+- Unsupervised K-Means clustering and Silhouette score
+- Dimensionality reduction via 2D PCA projection
 """
 
 import os
@@ -41,7 +38,7 @@ OUTPUT_FILE = os.path.join(OUTPUT_DIR, "movie_features_knn.json")
 
 def load_dataset():
     print("=" * 60)
-    print("LECTURE 7-9 & 10-12: DATA COLLECTION & PREPROCESSING")
+    print("STAGE 1: DATA COLLECTION & PREPROCESSING")
     print("=" * 60)
     if not os.path.exists(DATA_FILE):
         print(f"Error: {DATA_FILE} not found.")
@@ -55,7 +52,6 @@ def load_dataset():
 
 def preprocess_and_feature_engineering(movies):
     """
-    Lecture 10-12:
     - Text Cleaning & Tokenization
     - Metadata Soup Construction (Genres, Keywords, Director, Cast, Plot)
     - TF-IDF Feature Extraction
@@ -102,16 +98,16 @@ def run_ml_pipeline():
         print(f"Exported metrics to {OUTPUT_FILE}")
         return
 
-    # 1. TF-IDF Vectorization (Lect 10-12)
+    # 1. TF-IDF Vectorization
     print("\n[TF-IDF Feature Extraction] Building Term Frequency - Inverse Document Frequency matrix...")
     tfidf = TfidfVectorizer(max_features=500, stop_words="english", ngram_range=(1, 2))
     tfidf_matrix = tfidf.fit_transform(soups)
     dense_matrix = tfidf_matrix.toarray()
     print(f"TF-IDF Matrix Shape: {dense_matrix.shape} (Movies x Sparse Feature Dimensions)")
 
-    # 2. Supervised Learning: Regression for Rating Estimation (Lect 13-15)
+    # 2. Supervised Learning: Regression for Rating Estimation
     print("\n" + "=" * 60)
-    print("LECTURE 13-15: SUPERVISED LEARNING - REGRESSION (RATING PREDICTION)")
+    print("STAGE 2: SUPERVISED LEARNING - REGRESSION (RATING PREDICTION)")
     print("=" * 60)
     X = dense_matrix
     y = np.array(ratings)
@@ -132,9 +128,9 @@ def run_ml_pipeline():
     print(f"  • Root Mean Squared Error (RMSE): {rmse:.4f}")
     print(f"  • Coefficient of Determination (R²): {r2:.4f}")
 
-    # 3. K-Nearest Neighbors (KNN) Content-Based Recommender (Lect 16-18)
+    # 3. K-Nearest Neighbors (KNN) Content-Based Recommender
     print("\n" + "=" * 60)
-    print("LECTURE 16-18: SUPERVISED / NEAREST NEIGHBORS - K-NEAREST NEIGHBORS (KNN)")
+    print("STAGE 3: K-NEAREST NEIGHBORS (KNN) RECOMMENDER")
     print("=" * 60)
     k_neighbors = 6
     knn_model = NearestNeighbors(n_neighbors=k_neighbors, metric="cosine", algorithm="brute")
@@ -154,9 +150,9 @@ def run_ml_pipeline():
     except ValueError:
         pass
 
-    # 4. Model Evaluation & Validation: Precision@K and Recall@K (Lect 19-21)
+    # 4. Model Evaluation & Validation: Precision@K and Recall@K
     print("\n" + "=" * 60)
-    print("LECTURE 19-21: MODEL EVALUATION & VALIDATION")
+    print("STAGE 4: MODEL EVALUATION & VALIDATION")
     print("=" * 60)
     # Simulate binary relevance: movies sharing at least 1 genre are relevant
     precisions = []
@@ -186,9 +182,9 @@ def run_ml_pipeline():
     print(f"  • Average Recall@K:    {avg_recall:.4f} ({avg_recall*100:.1f}%)")
     print(f"  • Top-K F1-Score:      {f1_at_k:.4f}")
 
-    # 5. Unsupervised Learning: K-Means Clustering (Lect 22-24)
+    # 5. Unsupervised Learning: K-Means Clustering
     print("\n" + "=" * 60)
-    print("LECTURE 22-24: UNSUPERVISED LEARNING - K-MEANS CLUSTERING")
+    print("STAGE 5: UNSUPERVISED LEARNING - K-MEANS CLUSTERING")
     print("=" * 60)
     n_clusters = 5
     kmeans = KMeans(n_clusters=n_clusters, random_state=42, n_init=10)
@@ -197,9 +193,9 @@ def run_ml_pipeline():
     print(f"K-Means Clustering into {n_clusters} Latent Thematic Clusters:")
     print(f"  • Silhouette Score: {sil_score:.4f} (Evaluates cluster cohesion & separation)")
 
-    # 6. Dimensionality Reduction with PCA (Lect 25-27)
+    # 6. Dimensionality Reduction with PCA
     print("\n" + "=" * 60)
-    print("LECTURE 25-27: DIMENSIONALITY REDUCTION - PRINCIPAL COMPONENT ANALYSIS (PCA)")
+    print("STAGE 6: DIMENSIONALITY REDUCTION - PRINCIPAL COMPONENT ANALYSIS (PCA)")
     print("=" * 60)
     pca = PCA(n_components=2, random_state=42)
     coords_2d = pca.fit_transform(dense_matrix)
