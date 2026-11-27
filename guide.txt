@@ -117,6 +117,8 @@ src/services/, src/data/, src/utils/:
 ================================================================================
 3. BACKEND LAYER (Node.js + Express REST API — server/)
 ================================================================================
+
+
 - server/server.js                     Main Express app (port 5001): Helmet, CORS, rate limit, /uploads static serving, /api/health, route mounting, DB connect, KNN pre-training
 - server/package.json                  Backend dependencies and scripts (start, dev, seed, test)
 - server/Dockerfile                    Docker image definition for the backend container

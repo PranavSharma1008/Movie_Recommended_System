@@ -99,9 +99,6 @@ const startServer = async () => {
   // Connect to MongoDB
   const conn = await connectDB();
 
-  // Verify SMTP Email Service
-  await verifySmtpConnection();
-
   // Initialize and Train In-Memory KNN Recommender
   try {
     let movies = [];
@@ -125,6 +122,11 @@ const startServer = async () => {
 
   app.listen(PORT, () => {
     logger.info(`Movie+ Backend Server running in ${process.env.NODE_ENV || 'development'} mode on http://localhost:${PORT}`);
+  });
+
+  // Verify SMTP Email Service asynchronously so unreachable SMTP never blocks HTTP startup
+  verifySmtpConnection().catch((err) => {
+    logger.warn(`Background SMTP verification error: ${err?.message || err}`);
   });
 };
 

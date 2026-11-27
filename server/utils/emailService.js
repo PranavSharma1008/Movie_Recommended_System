@@ -29,6 +29,9 @@ export const getTransporter = () => {
     host: process.env.SMTP_HOST || 'smtp.gmail.com',
     port: parseInt(process.env.SMTP_PORT || '465', 10),
     secure: process.env.SMTP_SECURE === 'false' ? false : true,
+    connectionTimeout: 5000,
+    greetingTimeout: 5000,
+    socketTimeout: 10000,
     auth: {
       user,
       pass
@@ -52,7 +55,8 @@ export const verifySmtpConnection = async () => {
     logger.info(`SMTP Service Connected: ready to send verification emails via ${process.env.SMTP_USER}`);
     return true;
   } catch (error) {
-    logger.error(`SMTP Verification Failed: ${error.message}`);
+    const reason = error?.message || error?.code || (Array.isArray(error?.errors) ? error.errors.map(e => e.message || e.code).join('; ') : String(error));
+    logger.error(`SMTP Verification Failed: ${reason}`);
     return false;
   }
 };
