@@ -1,4 +1,4 @@
-name: CinePulse CI/CD Pipeline
+name: Movie+ CI/CD Pipeline
 
 on:
   push:
@@ -35,7 +35,7 @@ jobs:
     - name: Run Automated Test Suites (Unit & API)
       env:
         NODE_ENV: test
-        MONGO_URI: mongodb://127.0.0.1:27017/cinepulse_db
+        MONGO_URI: mongodb://127.0.0.1:27017/movieplus_db
         JWT_SECRET: ci_test_secret_key_12345
       run: npm test
 

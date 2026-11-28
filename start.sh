@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # ==============================================================================
-# CinePulse — All-in-One Launch Script (Linux / macOS)
+# Movie+ — All-in-One Launch Script (Linux / macOS)
 # Starts MongoDB, Backend Express API (Port 5001), and Frontend UI (Port 5173)
 # Cleanly terminates all child processes on Ctrl+C
 # ==============================================================================
@@ -20,7 +20,7 @@ cd "$PROJECT_ROOT"
 
 echo -e "${CYAN}${BOLD}"
 echo "======================================================================"
-echo "          🎬 CINEPULSE — FULL-STACK MOVIE RECOMMENDER SYSTEM         "
+echo "          🎬 Movie+ — FULL-STACK MOVIE RECOMMENDER SYSTEM         "
 echo "        High-Accuracy Content-Based Filtering & Express REST API      "
 echo "======================================================================"
 echo -e "${NC}"
@@ -104,7 +104,7 @@ sleep 2
 
 # Cleanup function on script exit / Ctrl+C
 cleanup() {
-    echo -e "\n\n${YELLOW}${BOLD}Shutting down CinePulse services...${NC}"
+    echo -e "\n\n${YELLOW}${BOLD}Shutting down Movie+ services...${NC}"
     kill $BACKEND_PID 2>/dev/null
     kill $FRONTEND_PID 2>/dev/null
     # Ensure ports are cleared
@@ -118,7 +118,7 @@ cleanup() {
 trap cleanup SIGINT SIGTERM EXIT
 
 echo -e "\n${GREEN}${BOLD}======================================================================${NC}"
-echo -e "${GREEN}${BOLD} 🎉 CinePulse Full-Stack System is LIVE!${NC}"
+echo -e "${GREEN}${BOLD} 🎉 Movie+ Full-Stack System is LIVE!${NC}"
 echo -e "${BOLD} • Frontend URL:${NC}       http://localhost:5173"
 echo -e "${BOLD} • Backend REST API:${NC}   http://localhost:5001"
 echo -e "${BOLD} • API Health Check:${NC}   http://localhost:5001/api/health"

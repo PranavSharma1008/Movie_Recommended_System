@@ -28,6 +28,12 @@ server/logs/
 server/uploads/*
 !server/uploads/.gitkeep
 
+# Streamed / generated video cache (keep cinema-reel.mp4 & .gitkeep)
+server/media/generated/*
+!server/media/generated/.gitkeep
+server/media/trailers/*
+!server/media/trailers/.gitkeep
+
 # Python & ML artifacts
 __pycache__/
 *.py[cod]
