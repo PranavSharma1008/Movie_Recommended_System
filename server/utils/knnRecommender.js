@@ -316,13 +316,18 @@ export class ContentBasedKNNRecommender {
       const finalScore = (maxWatchedSim * 0.45) + (actorBoost * 0.30) + (cosSim * 0.15) + (genreAffinity * 0.05) + (bayesianQuality * 0.05);
 
       const reasons = [];
+      let priorityTier = 1;
       if (sharedActorName) {
+        priorityTier = 4;
         reasons.push(`Also stars ${sharedActorName} (from "${lastWatchedMovie?.title}")`);
       } else if (mostSimilarTitle && maxWatchedSim > 0.12) {
+        priorityTier = 3;
         reasons.push(`Because you watched "${mostSimilarTitle}"`);
       } else if (matchingFavGenres.length) {
+        priorityTier = 2;
         reasons.push(`Aligned with ${matchingFavGenres[0]} preferences`);
       } else {
+        priorityTier = 1;
         reasons.push(`Content match based on your watched movie history`);
       }
 
@@ -333,17 +338,27 @@ export class ContentBasedKNNRecommender {
         cosineSimilarity: Number(cosSim.toFixed(4)),
         cosineDistance: Number((1.0 - cosSim).toFixed(4)),
         compositeScore: Number(finalScore.toFixed(4)),
+        priorityTier,
         matchReasons: reasons
       });
     });
 
-    candidates.sort((a, b) => b.compositeScore - a.compositeScore);
+    candidates.sort((a, b) => {
+      if (b.priorityTier !== a.priorityTier) {
+        return b.priorityTier - a.priorityTier;
+      }
+      return b.compositeScore - a.compositeScore;
+    });
 
-    // Compute distinct, realistic match percentages reflecting relative ranking and similarity
+    // Compute match percentages strictly aligned with priority tier & composite score
     const topScore = candidates.length > 0 ? candidates[0].compositeScore : 1.0;
+    let prevPct = 98;
     candidates.forEach((cand, idx) => {
-      const scoreGap = topScore > 0 ? (topScore - cand.compositeScore) / topScore : 0;
-      cand.matchPercentage = Math.max(72, Math.min(98, Math.round(98 - (idx * 2) - (scoreGap * 15))));
+      const scoreGap = topScore > 0 ? Math.max(0, (topScore - cand.compositeScore) / topScore) : 0;
+      const rawPct = Math.round(98 - (idx * 2) - (scoreGap * 12));
+      const clamped = Math.max(72, Math.min(98, rawPct, prevPct));
+      cand.matchPercentage = clamped;
+      prevPct = clamped;
     });
 
     return candidates.slice(0, k);

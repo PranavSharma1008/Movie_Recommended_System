@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-CinePulse Machine Learning Pipeline
+Movie+ Machine Learning Pipeline
 
 Stages:
 - Data loading and preprocessing (TF-IDF vectorization)
