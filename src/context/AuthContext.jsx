@@ -5,6 +5,18 @@ import { api } from '../services/api';
 
 const AuthContext = createContext(null);
 
+const getMigratedItem = (key, legacyKey) => {
+  const current = localStorage.getItem(key);
+  if (current !== null) return current;
+  const legacy = localStorage.getItem(legacyKey);
+  if (legacy !== null) {
+    localStorage.setItem(key, legacy);
+    localStorage.removeItem(legacyKey);
+    return legacy;
+  }
+  return null;
+};
+
 export const AuthProvider = ({ children }) => {
   const { showToast } = useToast();
   
@@ -26,21 +38,22 @@ export const AuthProvider = ({ children }) => {
   };
 
   const [user, setUser] = useState(() => {
-    return safeParseUser(localStorage.getItem('cinepulse_user'));
+    getMigratedItem('movieplus_token', 'cinepulse_token');
+    return safeParseUser(getMigratedItem('movieplus_user', 'cinepulse_user'));
   });
 
   const [isAuthenticated, setIsAuthenticated] = useState(() => {
-    const status = localStorage.getItem('cinepulse_auth_status');
-    const stored = localStorage.getItem('cinepulse_user');
+    const status = getMigratedItem('movieplus_auth_status', 'cinepulse_auth_status');
+    const stored = getMigratedItem('movieplus_user', 'cinepulse_user');
     return status === 'true' && !!stored;
   });
 
   useEffect(() => {
     if (user && isAuthenticated) {
-      localStorage.setItem('cinepulse_user', JSON.stringify(user));
-      localStorage.setItem('cinepulse_auth_status', 'true');
+      localStorage.setItem('movieplus_user', JSON.stringify(user));
+      localStorage.setItem('movieplus_auth_status', 'true');
     } else {
-      localStorage.setItem('cinepulse_auth_status', 'false');
+      localStorage.setItem('movieplus_auth_status', 'false');
     }
   }, [user, isAuthenticated]);
 
@@ -71,11 +84,11 @@ export const AuthProvider = ({ children }) => {
         };
         setUser(userData);
         setIsAuthenticated(true);
-        localStorage.setItem('cinepulse_user', JSON.stringify(userData));
+        localStorage.setItem('movieplus_user', JSON.stringify(userData));
         if (data.token) {
-          localStorage.setItem('cinepulse_token', data.token);
+          localStorage.setItem('movieplus_token', data.token);
         }
-        localStorage.setItem('cinepulse_auth_status', 'true');
+        localStorage.setItem('movieplus_auth_status', 'true');
       }
       showToast(`Welcome back, ${data?.user?.name || cleanEmail}!`, 'success');
       return { success: true };
@@ -211,16 +224,16 @@ export const AuthProvider = ({ children }) => {
   const logout = () => {
     setIsAuthenticated(false);
     setUser(null);
-    localStorage.setItem('cinepulse_auth_status', 'false');
-    localStorage.removeItem('cinepulse_token');
-    localStorage.removeItem('cinepulse_user');
+    localStorage.setItem('movieplus_auth_status', 'false');
+    localStorage.removeItem('movieplus_token');
+    localStorage.removeItem('movieplus_user');
     showToast('You have been logged out.', 'info');
   };
 
   const updateProfile = (updatedData) => {
     setUser((prev) => {
       const next = { ...prev, ...updatedData };
-      localStorage.setItem('cinepulse_user', JSON.stringify(next));
+      localStorage.setItem('movieplus_user', JSON.stringify(next));
       return next;
     });
 

@@ -1,5 +1,5 @@
 /**
- * CinePulse API Service Layer
+ * Movie+ API Service Layer
  * Connects React UI to Node.js / Express REST API (Port 5001)
  * Includes Automatic Graceful Fallback to Local Dataset & Storage
  */
@@ -8,7 +8,7 @@ const API_BASE_URL = '/api';
 
 // Helper to retrieve auth header
 const getAuthHeaders = () => {
-  const token = localStorage.getItem('cinepulse_token');
+  const token = localStorage.getItem('movieplus_token');
   return {
     'Content-Type': 'application/json',
     ...(token ? { Authorization: `Bearer ${token}` } : {})
@@ -46,7 +46,7 @@ export const api = {
         throw err;
       }
       if (data.token) {
-        localStorage.setItem('cinepulse_token', data.token);
+        localStorage.setItem('movieplus_token', data.token);
       }
       return data;
     } catch (networkOrApiErr) {
@@ -67,7 +67,7 @@ export const api = {
       throw err;
     }
     if (data.token) {
-      localStorage.setItem('cinepulse_token', data.token);
+      localStorage.setItem('movieplus_token', data.token);
     }
     return data;
   },
@@ -85,7 +85,7 @@ export const api = {
       throw err;
     }
     if (data.token) {
-      localStorage.setItem('cinepulse_token', data.token);
+      localStorage.setItem('movieplus_token', data.token);
     }
     return data;
   },
@@ -103,7 +103,7 @@ export const api = {
       throw err;
     }
     if (data.token) {
-      localStorage.setItem('cinepulse_token', data.token);
+      localStorage.setItem('movieplus_token', data.token);
     }
     return data;
   },
@@ -124,7 +124,7 @@ export const api = {
   },
 
   async getMe() {
-    const token = localStorage.getItem('cinepulse_token');
+    const token = localStorage.getItem('movieplus_token');
     if (!token) return null;
     const res = await fetch(`${API_BASE_URL}/auth/me`, {
       headers: getAuthHeaders()
@@ -264,12 +264,54 @@ export const api = {
     return await res.json();
   },
 
-  // 6. Multer Avatar Upload
+  // 5b. Custom Playlists Endpoints (YouTube-style playlists)
+  async getPlaylists() {
+    const res = await fetch(`${API_BASE_URL}/playlists`, {
+      headers: getAuthHeaders()
+    });
+    if (!res.ok) return null;
+    const data = await res.json();
+    return data.data;
+  },
+
+  async createPlaylist(name, description = '', initialMovieId = '') {
+    const res = await fetch(`${API_BASE_URL}/playlists`, {
+      method: 'POST',
+      headers: getAuthHeaders(),
+      body: JSON.stringify({ name, description, initialMovieId })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Failed to create playlist');
+    return data.data;
+  },
+
+  async deletePlaylist(playlistId) {
+    const res = await fetch(`${API_BASE_URL}/playlists/${encodeURIComponent(playlistId)}`, {
+      method: 'DELETE',
+      headers: getAuthHeaders()
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Failed to delete playlist');
+    return data;
+  },
+
+  async togglePlaylistMovie(playlistId, movieId) {
+    const res = await fetch(`${API_BASE_URL}/playlists/${encodeURIComponent(playlistId)}/toggle`, {
+      method: 'POST',
+      headers: getAuthHeaders(),
+      body: JSON.stringify({ movieId })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Failed to update playlist');
+    return data;
+  },
+
+  // 6. Multer Avatar & Native Video Stream Endpoints
   async uploadAvatar(file) {
     const formData = new FormData();
     formData.append('avatar', file);
 
-    const token = localStorage.getItem('cinepulse_token');
+    const token = localStorage.getItem('movieplus_token');
     const res = await fetch(`${API_BASE_URL}/upload/avatar`, {
       method: 'POST',
       headers: token ? { Authorization: `Bearer ${token}` } : {},
@@ -278,5 +320,27 @@ export const api = {
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || 'Upload failed');
     return data.avatarUrl;
+  },
+
+  async getStreamInfo(movieId) {
+    const res = await fetch(`${API_BASE_URL}/stream/info/${encodeURIComponent(movieId)}`);
+    if (!res.ok) throw new Error('Failed to load stream info');
+    const data = await res.json();
+    return data.data;
+  },
+
+  async uploadMovieStream(movieId, file) {
+    const formData = new FormData();
+    formData.append('video', file);
+
+    const token = localStorage.getItem('movieplus_token');
+    const res = await fetch(`${API_BASE_URL}/stream/upload/${encodeURIComponent(movieId)}`, {
+      method: 'POST',
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+      body: formData
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Video upload failed');
+    return data;
   }
 };

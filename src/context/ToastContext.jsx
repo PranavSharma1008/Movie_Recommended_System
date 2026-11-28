@@ -31,16 +31,16 @@ export const ToastProvider = ({ children }) => {
             key={toast.id}
             className={`pointer-events-auto flex items-center justify-between p-4 rounded-xl border shadow-xl backdrop-blur-md transition-all duration-300 transform translate-y-0 animate-in fade-in slide-in-from-bottom-3 ${
               toast.type === 'success'
-                ? 'bg-slate-900/90 border-emerald-500/30 text-emerald-100 shadow-emerald-950/40'
+                ? 'bg-cinema-900/90 border-emerald-500/30 text-white shadow-emerald-950/20'
                 : toast.type === 'error'
-                ? 'bg-slate-900/90 border-rose-500/30 text-rose-100 shadow-rose-950/40'
-                : 'bg-slate-900/90 border-cyan-500/30 text-cyan-100 shadow-cyan-950/40'
+                ? 'bg-cinema-900/90 border-rose-500/30 text-white shadow-rose-950/20'
+                : 'bg-cinema-900/90 border-cinema-cyan/30 text-white shadow-cyan-950/20'
             }`}
           >
             <div className="flex items-center gap-3">
               {toast.type === 'success' && <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />}
               {toast.type === 'error' && <AlertCircle className="w-5 h-5 text-rose-400 shrink-0" />}
-              {toast.type === 'info' && <Info className="w-5 h-5 text-cyan-400 shrink-0" />}
+              {toast.type === 'info' && <Info className="w-5 h-5 text-cinema-cyan shrink-0" />}
               <span className="text-sm font-medium text-slate-200">{toast.message}</span>
             </div>
             <button

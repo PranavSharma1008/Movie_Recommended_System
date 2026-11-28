@@ -79,23 +79,51 @@ export const MovieProvider = ({ children }) => {
   const loadedUserKeyRef = useRef(userKey);
   const isLoadedRef = useRef(false);
 
+  const readScopedCache = (prefix, key) => {
+    const nextKey = `movieplus_${prefix}_${key}`;
+    const existing = localStorage.getItem(nextKey);
+    if (existing !== null) return existing;
+    const legacyKey = `cinepulse_${prefix}_${key}`;
+    const legacy = localStorage.getItem(legacyKey);
+    if (legacy !== null) {
+      localStorage.setItem(nextKey, legacy);
+      localStorage.removeItem(legacyKey);
+      return legacy;
+    }
+    return null;
+  };
+
   // Watchlist state scoped to current account
   const [watchlist, setWatchlist] = useState(() => {
-    return safeParseArray(localStorage.getItem(`cinepulse_watchlist_${userKey}`));
+    return safeParseArray(readScopedCache('watchlist', userKey));
   });
 
   // Watched history scoped to current account
   const [watched, setWatched] = useState(() => {
-    return safeParseArray(localStorage.getItem(`cinepulse_watched_${userKey}`));
+    return safeParseArray(readScopedCache('watched', userKey));
   });
 
   // User movie ratings scoped to current account
   const [userRatings, setUserRatings] = useState(() => {
-    return safeParseObject(localStorage.getItem(`cinepulse_ratings_${userKey}`));
+    return safeParseObject(readScopedCache('ratings', userKey));
+  });
+
+  // Custom YouTube-style playlists scoped to current account
+  const [playlists, setPlaylists] = useState(() => {
+    try {
+      const raw = readScopedCache('playlists', userKey);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
   });
 
   // Active Trailer modal target
   const [activeTrailerMovie, setActiveTrailerMovie] = useState(null);
+
+  // Active "Save to Playlist" modal target
+  const [activePlaylistMovie, setActivePlaylistMovie] = useState(null);
 
   // Recommendation algorithm mode
   const [algorithmMode, setAlgorithmMode] = useState('hybrid'); // 'hybrid' | 'genre' | 'watched' | 'rating'
@@ -110,13 +138,22 @@ export const MovieProvider = ({ children }) => {
     isLoadedRef.current = false;
 
     // 1. Immediately hydrate from local cache for currentKey without delay
-    const cachedWatchlist = safeParseArray(localStorage.getItem(`cinepulse_watchlist_${currentKey}`));
-    const cachedWatched = safeParseArray(localStorage.getItem(`cinepulse_watched_${currentKey}`));
-    const cachedRatings = safeParseObject(localStorage.getItem(`cinepulse_ratings_${currentKey}`));
+    const cachedWatchlist = safeParseArray(readScopedCache('watchlist', currentKey));
+    const cachedWatched = safeParseArray(readScopedCache('watched', currentKey));
+    const cachedRatings = safeParseObject(readScopedCache('ratings', currentKey));
+    let cachedPlaylists = [];
+    try {
+      const rawPl = readScopedCache('playlists', currentKey);
+      const parsedPl = rawPl ? JSON.parse(rawPl) : [];
+      if (Array.isArray(parsedPl)) cachedPlaylists = parsedPl;
+    } catch {
+      cachedPlaylists = [];
+    }
 
     setWatchlist(cachedWatchlist);
     setWatched(cachedWatched);
     setUserRatings(cachedRatings);
+    setPlaylists(cachedPlaylists);
 
     // If unauthenticated or guest session, initial hydration is complete
     if (!isAuthenticated || !user) {
@@ -127,13 +164,16 @@ export const MovieProvider = ({ children }) => {
     // 2. For authenticated users, synchronize authoritative state from backend API
     const syncBackendData = async () => {
       try {
-        const token = localStorage.getItem('cinepulse_token');
+        const token = localStorage.getItem('movieplus_token');
         if (!token) {
           isLoadedRef.current = true;
           return;
         }
 
-        const backendData = await api.getWatchlist();
+        const [backendData, backendPlaylists] = await Promise.all([
+          api.getWatchlist(),
+          api.getPlaylists().catch(() => null)
+        ]);
         if (!isMounted || loadedUserKeyRef.current !== currentKey) {
           return;
         }
@@ -142,17 +182,22 @@ export const MovieProvider = ({ children }) => {
           if (Array.isArray(backendData.watchlist)) {
             const normalizedWatchlist = backendData.watchlist.map(String);
             setWatchlist(normalizedWatchlist);
-            localStorage.setItem(`cinepulse_watchlist_${currentKey}`, JSON.stringify(normalizedWatchlist));
+            localStorage.setItem(`movieplus_watchlist_${currentKey}`, JSON.stringify(normalizedWatchlist));
           }
           if (Array.isArray(backendData.watched)) {
             const normalizedWatched = backendData.watched.map(String);
             setWatched(normalizedWatched);
-            localStorage.setItem(`cinepulse_watched_${currentKey}`, JSON.stringify(normalizedWatched));
+            localStorage.setItem(`movieplus_watched_${currentKey}`, JSON.stringify(normalizedWatched));
           }
           if (backendData.userRatings && typeof backendData.userRatings === 'object') {
             setUserRatings(backendData.userRatings);
-            localStorage.setItem(`cinepulse_ratings_${currentKey}`, JSON.stringify(backendData.userRatings));
+            localStorage.setItem(`movieplus_ratings_${currentKey}`, JSON.stringify(backendData.userRatings));
           }
+        }
+
+        if (Array.isArray(backendPlaylists)) {
+          setPlaylists(backendPlaylists);
+          localStorage.setItem(`movieplus_playlists_${currentKey}`, JSON.stringify(backendPlaylists));
         }
       } catch (err) {
         // Maintain local storage cache if offline
@@ -173,18 +218,23 @@ export const MovieProvider = ({ children }) => {
   // Persist state changes to account-scoped local cache ONLY when fully loaded for the current user
   useEffect(() => {
     if (!isLoadedRef.current || loadedUserKeyRef.current !== userKey) return;
-    localStorage.setItem(`cinepulse_watchlist_${userKey}`, JSON.stringify(watchlist || []));
+    localStorage.setItem(`movieplus_watchlist_${userKey}`, JSON.stringify(watchlist || []));
   }, [watchlist, userKey]);
 
   useEffect(() => {
     if (!isLoadedRef.current || loadedUserKeyRef.current !== userKey) return;
-    localStorage.setItem(`cinepulse_watched_${userKey}`, JSON.stringify(watched || []));
+    localStorage.setItem(`movieplus_watched_${userKey}`, JSON.stringify(watched || []));
   }, [watched, userKey]);
 
   useEffect(() => {
     if (!isLoadedRef.current || loadedUserKeyRef.current !== userKey) return;
-    localStorage.setItem(`cinepulse_ratings_${userKey}`, JSON.stringify(userRatings || {}));
+    localStorage.setItem(`movieplus_ratings_${userKey}`, JSON.stringify(userRatings || {}));
   }, [userRatings, userKey]);
+
+  useEffect(() => {
+    if (!isLoadedRef.current || loadedUserKeyRef.current !== userKey) return;
+    localStorage.setItem(`movieplus_playlists_${userKey}`, JSON.stringify(playlists || []));
+  }, [playlists, userKey]);
 
   // Derived user genres (empty by default)
   const favoriteGenres = Array.isArray(user?.favoriteGenres) ? user.favoriteGenres : [];
@@ -211,7 +261,7 @@ export const MovieProvider = ({ children }) => {
         showToast(`Added "${title}" to your Watchlist!`, 'success');
         updated = [...arr, strId];
       }
-      localStorage.setItem(`cinepulse_watchlist_${userKey}`, JSON.stringify(updated));
+      localStorage.setItem(`movieplus_watchlist_${userKey}`, JSON.stringify(updated));
       return updated;
     });
 
@@ -246,7 +296,7 @@ export const MovieProvider = ({ children }) => {
         showToast(`Marked "${title}" as watched! Recommendations updated.`, 'success');
         updated = [...arr, strId];
       }
-      localStorage.setItem(`cinepulse_watched_${userKey}`, JSON.stringify(updated));
+      localStorage.setItem(`movieplus_watched_${userKey}`, JSON.stringify(updated));
       return updated;
     });
 
@@ -275,7 +325,7 @@ export const MovieProvider = ({ children }) => {
         ...prev,
         [strId]: rating
       };
-      localStorage.setItem(`cinepulse_ratings_${userKey}`, JSON.stringify(updated));
+      localStorage.setItem(`movieplus_ratings_${userKey}`, JSON.stringify(updated));
       return updated;
     });
 
@@ -284,7 +334,7 @@ export const MovieProvider = ({ children }) => {
       const arr = Array.isArray(prev) ? prev.map(String) : [];
       if (!arr.some((id) => id === strId)) {
         const updated = [...arr, strId];
-        localStorage.setItem(`cinepulse_watched_${userKey}`, JSON.stringify(updated));
+        localStorage.setItem(`movieplus_watched_${userKey}`, JSON.stringify(updated));
         return updated;
       }
       return arr;
@@ -327,14 +377,129 @@ export const MovieProvider = ({ children }) => {
     setActiveTrailerMovie(null);
   };
 
+  // YouTube-style Save-to-Playlist Modal & CRUD controls
+  const openSaveToPlaylist = (movie) => {
+    if (!movie) return;
+    if (!isAuthenticated) {
+      showToast('Please sign in to save movies to your watchlist or playlists.', 'info');
+      return;
+    }
+    setActivePlaylistMovie(movie);
+  };
+
+  const closeSaveToPlaylist = () => {
+    setActivePlaylistMovie(null);
+  };
+
+  const createPlaylist = async (name, description = '', initialMovieId = '') => {
+    const cleanName = (name || '').trim();
+    if (!cleanName) {
+      showToast('Please enter a playlist name.', 'error');
+      return null;
+    }
+    if (!isAuthenticated) {
+      showToast('Please sign in to create playlists.', 'info');
+      return null;
+    }
+
+    const duplicate = (playlists || []).find(
+      (p) => p.name.toLowerCase() === cleanName.toLowerCase()
+    );
+    if (duplicate) {
+      showToast(`Playlist "${duplicate.name}" already exists.`, 'warning');
+      return null;
+    }
+
+    const strMovieId = initialMovieId ? String(initialMovieId).trim() : '';
+    const tempId = `local_${Date.now()}`;
+    const optimistic = {
+      id: tempId,
+      name: cleanName,
+      description: (description || '').trim(),
+      movieIds: strMovieId ? [strMovieId] : []
+    };
+
+    setPlaylists((prev) => [optimistic, ...(prev || [])]);
+
+    try {
+      const created = await api.createPlaylist(cleanName, description, strMovieId);
+      if (created && created.id) {
+        setPlaylists((prev) =>
+          (prev || []).map((p) => (p.id === tempId ? created : p))
+        );
+        showToast(`Created playlist "${created.name}"!`, 'success');
+        return created;
+      }
+    } catch {
+      // Offline/local fallback remains active
+    }
+    showToast(`Created playlist "${cleanName}"!`, 'success');
+    return optimistic;
+  };
+
+  const deletePlaylist = async (playlistId) => {
+    if (!playlistId) return;
+    const target = (playlists || []).find((p) => p.id === playlistId);
+    setPlaylists((prev) => (prev || []).filter((p) => p.id !== playlistId));
+    if (!String(playlistId).startsWith('local_')) {
+      api.deletePlaylist(playlistId).catch(() => {});
+    }
+    if (target) {
+      showToast(`Deleted playlist "${target.name}"`, 'info');
+    }
+  };
+
+  const toggleMovieInPlaylist = async (playlistId, movieId) => {
+    if (!playlistId || !movieId) return;
+    const strId = String(movieId).trim();
+    const targetPlaylist = (playlists || []).find((p) => p.id === playlistId);
+    if (!targetPlaylist) return;
+
+    const alreadyIn = (targetPlaylist.movieIds || []).some((id) => String(id) === strId);
+    const movie = (movies || []).find((m) => String(m.id) === strId || String(m.tmdbId) === strId);
+    const title = movie ? movie.title : 'Movie';
+
+    setPlaylists((prev) =>
+      (prev || []).map((pl) => {
+        if (pl.id !== playlistId) return pl;
+        const nextIds = alreadyIn
+          ? (pl.movieIds || []).filter((id) => String(id) !== strId)
+          : [...(pl.movieIds || []), strId];
+        return { ...pl, movieIds: nextIds };
+      })
+    );
+
+    showToast(
+      alreadyIn
+        ? `Removed "${title}" from "${targetPlaylist.name}"`
+        : `Saved "${title}" to "${targetPlaylist.name}"!`,
+      alreadyIn ? 'info' : 'success'
+    );
+
+    if (!String(playlistId).startsWith('local_')) {
+      api.togglePlaylistMovie(playlistId, strId).catch(() => {});
+    }
+  };
+
+  const isInAnyPlaylist = (movieId) => {
+    if (!movieId) return false;
+    const strId = String(movieId).trim();
+    return (
+      isInWatchlist(strId) ||
+      (playlists || []).some((pl) =>
+        (pl.movieIds || []).some((id) => String(id) === strId)
+      )
+    );
+  };
+
   // Reset user preferences
   const resetPreferences = () => {
     setWatchlist([]);
     setWatched([]);
     setUserRatings({});
-    localStorage.removeItem(`cinepulse_watchlist_${userKey}`);
-    localStorage.removeItem(`cinepulse_watched_${userKey}`);
-    localStorage.removeItem(`cinepulse_ratings_${userKey}`);
+    localStorage.removeItem(`movieplus_watchlist_${userKey}`);
+    localStorage.removeItem(`movieplus_watched_${userKey}`);
+    localStorage.removeItem(`movieplus_ratings_${userKey}`);
     showToast('Preferences cleared for this account!', 'info');
   };
 
@@ -400,6 +565,14 @@ export const MovieProvider = ({ children }) => {
         activeTrailerMovie,
         openTrailer,
         closeTrailer,
+        playlists,
+        activePlaylistMovie,
+        openSaveToPlaylist,
+        closeSaveToPlaylist,
+        createPlaylist,
+        deletePlaylist,
+        toggleMovieInPlaylist,
+        isInAnyPlaylist,
         resetPreferences,
         getMovieById,
         trendingMovies,
