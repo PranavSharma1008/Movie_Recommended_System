@@ -17,7 +17,7 @@ dotenv.config({ path: path.resolve(__dirname, '../.env') });
 
 const seedDatabase = async () => {
   try {
-    const mongoUri = process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/cinepulse_db';
+    const mongoUri = process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/movieplus_db';
     await mongoose.connect(mongoUri);
     logger.info(`Connected to MongoDB for Seeding: ${mongoUri}`);
 
@@ -58,7 +58,7 @@ const seedDatabase = async () => {
     // Create Admin User
     const adminUser = await User.create({
       name: 'System Admin',
-      email: 'admin@cinepulse.ai',
+      email: 'admin@movieplus.ai',
       password: 'adminpassword123',
       role: 'admin',
       isVerified: true,

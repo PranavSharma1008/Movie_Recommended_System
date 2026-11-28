@@ -81,7 +81,7 @@ UserSchema.methods.matchPassword = async function (enteredPassword) {
 UserSchema.methods.getSignedJwtToken = function () {
   return jwt.sign(
     { id: this._id, email: this.email, role: this.role },
-    process.env.JWT_SECRET || 'cinepulse_super_secret_jwt_key_2026_academic_demo',
+    process.env.JWT_SECRET || 'movieplus_super_secret_jwt_key_2026_academic_demo',
     { expiresIn: process.env.JWT_EXPIRE || '30d' }
   );
 };

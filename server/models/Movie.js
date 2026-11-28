@@ -94,6 +94,10 @@ const MovieSchema = new mongoose.Schema(
       type: String,
       default: ''
     },
+    streamUrl: {
+      type: String,
+      default: ''
+    },
     similarityKeywords: {
       type: [String],
       default: [],

@@ -17,13 +17,15 @@ const TMDB_API_BASES = process.env.TMDB_API_BASE
 const INDIAN_LANGUAGES = new Set(['hi', 'te', 'ta', 'ml', 'kn']);
 
 // Permanently excluded TMDB IDs (removed from dataset)
-export const EXCLUDED_TMDB_IDS = new Set([1141868]);
+export const EXCLUDED_TMDB_IDS = new Set([1141868, 848313]);
 
-const isExcludedMovie = (movie) => {
+const EXCLUDED_TITLES = new Set(['tante siska', 'why are you gae?', 'why are you gae']);
+
+export const isExcludedMovie = (movie) => {
   if (!movie) return false;
   const numId = Number(movie.tmdbId ?? movie.id);
   if (Number.isFinite(numId) && EXCLUDED_TMDB_IDS.has(numId)) return true;
-  return typeof movie.title === 'string' && movie.title.trim().toLowerCase() === 'tante siska';
+  return typeof movie.title === 'string' && EXCLUDED_TITLES.has(movie.title.trim().toLowerCase());
 };
 
 export const getApiKey = () => process.env.TMDB_API_KEY || '';

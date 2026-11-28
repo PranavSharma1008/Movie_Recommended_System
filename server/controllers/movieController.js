@@ -6,7 +6,8 @@ import { globalKNNRecommender } from '../utils/knnRecommender.js';
 import { 
   fetchMovieByIdFromTMDB, 
   syncCuratedCatalog, 
-  searchTMDB 
+  searchTMDB,
+  isExcludedMovie
 } from '../services/tmdbService.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -121,22 +122,25 @@ export const getMovies = async (req, res, next) => {
       total = movies.length;
     }
 
+    const safeMovies = (movies || []).filter((m) => !isExcludedMovie(m));
+
     // Ensure recommender is trained on full catalog (not a small paginated slice)
-    if (!globalKNNRecommender.isTrained && movies.length > 0) {
-      if (movies.length < total) {
-        const allForTraining = await Movie.find({}).catch(() => movies);
-        globalKNNRecommender.fit(allForTraining.length > 0 ? allForTraining : movies);
+    if (!globalKNNRecommender.isTrained && safeMovies.length > 0) {
+      if (safeMovies.length < total) {
+        const allForTraining = await Movie.find({}).catch(() => safeMovies);
+        const filteredTraining = allForTraining.filter((m) => !isExcludedMovie(m));
+        globalKNNRecommender.fit(filteredTraining.length > 0 ? filteredTraining : safeMovies);
       } else {
-        globalKNNRecommender.fit(movies);
+        globalKNNRecommender.fit(safeMovies);
       }
     }
 
     res.status(200).json({
       success: true,
-      count: movies.length,
+      count: safeMovies.length,
       total,
       page: parseInt(page),
-      data: movies
+      data: safeMovies
     });
   } catch (error) {
     next(error);
@@ -174,7 +178,7 @@ export const getMovieById = async (req, res, next) => {
       movie = await fetchMovieByIdFromTMDB(Number(id));
     }
 
-    if (!movie) {
+    if (!movie || isExcludedMovie(movie)) {
       return res.status(404).json({
         success: false,
         error: `Movie with id '${id}' not found in database or TMDB`
