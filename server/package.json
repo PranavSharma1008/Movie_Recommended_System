@@ -1,5 +1,5 @@
 {
-  "name": "cinepulse-backend",
+  "name": "movieplus-backend",
   "version": "1.0.0",
   "description": "High-Accuracy KNN Content-Based Movie Recommendation Engine and Express.js REST API",
   "main": "server.js",
@@ -18,7 +18,7 @@
     "mongodb",
     "mongoose"
   ],
-  "author": "CinePulse AI Team",
+  "author": "Movie+ AI Team",
   "license": "ISC",
   "dependencies": {
     "bcryptjs": "^2.4.3",

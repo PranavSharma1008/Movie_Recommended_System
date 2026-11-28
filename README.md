@@ -86,7 +86,7 @@ Edit `server/.env`:
 ```env
 PORT=5001
 NODE_ENV=development
-MONGO_URI=mongodb://127.0.0.1:27017/cinepulse_db
+MONGO_URI=mongodb://127.0.0.1:27017/movieplus_db
 JWT_SECRET=replace_with_a_strong_random_secret
 CLIENT_URL=http://localhost:5173
 TMDB_API_KEY=your_tmdb_v3_api_key
@@ -141,7 +141,7 @@ docker-compose up --build
 
 The project stores synced movie metadata in four places so both the database and offline/client fallback engines stay in sync:
 
-- **MongoDB**: `cinepulse_db.movies`
+- **MongoDB**: `movieplus_db.movies`
 - **Backend seed**: `server/data/moviesSeed.json`
 - **Frontend bundle fallback**: `src/data/moviesData.js`
 - **ML dataset**: `ml_pipeline/data/movies_dataset.json`
@@ -285,5 +285,5 @@ npm run build
 ## 📄 License & Attribution
 
 - Movie metadata, posters, backdrops, and cast profiles are sourced from **The Movie Database (TMDB)**.
-- Trailers are played via the **YouTube Embed API**.
+- Trailers and previews stream via the self-hosted **Movie+ HTTP Range Streaming Server** (`/api/stream/video/:id` & `/watch/:id`).
 - Licensed under the [MIT License](LICENSE).
