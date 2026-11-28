@@ -4,7 +4,7 @@ import mongoose from 'mongoose';
 import app from '../server.js';
 import { connectDB } from '../config/db.js';
 
-describe('CinePulse REST API Integration Tests', () => {
+describe('Movie+ REST API Integration Tests', () => {
   beforeAll(async () => {
     await connectDB();
   }, 10000);
@@ -19,6 +19,7 @@ describe('CinePulse REST API Integration Tests', () => {
       expect(res.body).toHaveProperty('status', 'online');
       expect(res.body).toHaveProperty('service');
       expect(res.body).toHaveProperty('knnEngineTrained');
+      expect(res.body).toHaveProperty('nativeStreamingEnabled', true);
       // Assert security fix SEC-08: smtpUser email must NOT be leaked
       expect(res.body.smtpUser).toBeUndefined();
       expect(JSON.stringify(res.body)).not.toContain('@');
@@ -44,6 +45,16 @@ describe('CinePulse REST API Integration Tests', () => {
       const res = await request(app).get('/api/watchlist');
       expect(res.status).toBe(401);
       expect(res.body).toHaveProperty('success', false);
+    });
+
+    it('GET /api/playlists and POST /api/playlists should reject unauthenticated requests with 401', async () => {
+      const getRes = await request(app).get('/api/playlists');
+      expect(getRes.status).toBe(401);
+      expect(getRes.body).toHaveProperty('success', false);
+
+      const postRes = await request(app).post('/api/playlists').send({ name: 'Weekend' });
+      expect(postRes.status).toBe(401);
+      expect(postRes.body).toHaveProperty('success', false);
     });
   });
 
@@ -116,7 +127,7 @@ describe('CinePulse REST API Integration Tests', () => {
       const res = await request(app)
         .post('/api/auth/login')
         .send({
-          email: 'nonexistent_user_99999@cinepulse.ai',
+          email: 'nonexistent_user_99999@movieplus.ai',
           password: 'wrong_password_123'
         });
 
@@ -133,6 +144,58 @@ describe('CinePulse REST API Integration Tests', () => {
         });
 
       expect(res.status).toBe(404);
+      expect(res.body).toHaveProperty('success', false);
+    });
+  });
+
+  describe('Native HTTP Range Streaming Platform (/api/stream)', () => {
+    it('GET /api/stream/info/:id should return stream metadata, chapters, and captions URL', async () => {
+      const listRes = await request(app).get('/api/movies?limit=1');
+      const firstMovie = listRes.body.data?.[0];
+      expect(firstMovie).toBeDefined();
+
+      const res = await request(app).get(`/api/stream/info/${firstMovie.id}`);
+      expect(res.status).toBe(200);
+      expect(res.body).toHaveProperty('success', true);
+      expect(res.body.data).toMatchObject({
+        movieId: firstMovie.id,
+        supportsRangeRequests: true
+      });
+      expect(res.body.data.streamUrl).toContain('/api/stream/video/');
+      expect(res.body.data.captionsUrl).toContain('/api/stream/captions/');
+      expect(Array.isArray(res.body.data.chapters)).toBe(true);
+    });
+
+    it('GET /api/stream/video/:id should support HTTP 206 Partial Content byte-range requests', async () => {
+      const listRes = await request(app).get('/api/movies?limit=1');
+      const firstMovie = listRes.body.data?.[0];
+      expect(firstMovie).toBeDefined();
+
+      const res = await request(app)
+        .get(`/api/stream/video/${firstMovie.id}`)
+        .set('Range', 'bytes=0-1023');
+
+      expect(res.status).toBe(206);
+      expect(res.headers['accept-ranges']).toBe('bytes');
+      expect(res.headers['content-range']).toMatch(/^bytes 0-1023\/\d+$/);
+      expect(res.headers['content-type']).toMatch(/video\/(mp4|webm|quicktime)/);
+    });
+
+    it('GET /api/stream/captions/:id.vtt should return valid WebVTT captions', async () => {
+      const listRes = await request(app).get('/api/movies?limit=1');
+      const firstMovie = listRes.body.data?.[0];
+      expect(firstMovie).toBeDefined();
+
+      const res = await request(app).get(`/api/stream/captions/${firstMovie.id}.vtt`);
+      expect(res.status).toBe(200);
+      expect(res.headers['content-type']).toContain('text/vtt');
+      expect(res.text).toContain('WEBVTT');
+      expect(res.text).toContain(firstMovie.title);
+    });
+
+    it('POST /api/stream/upload/:id should reject unauthenticated uploads with 401', async () => {
+      const res = await request(app).post('/api/stream/upload/27205');
+      expect(res.status).toBe(401);
       expect(res.body).toHaveProperty('success', false);
     });
   });

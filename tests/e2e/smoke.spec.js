@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-test.describe('CinePulse End-to-End User Journeys', () => {
+test.describe('Movie+ End-to-End User Journeys', () => {
   test('Homepage renders navigation, brand header, and movie carousels', async ({ page }) => {
     await page.goto('/');
 

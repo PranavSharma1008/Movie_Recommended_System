@@ -136,5 +136,52 @@ describe('KNN Recommender Unit Tests', () => {
       expect(recs[0].id).toBe('inception-2010');
       expect(recs[0].genres).toContain('Sci-Fi');
     });
+
+    it('should group actor-affinity recommendations strictly ahead of content-only matches by priority', () => {
+      const priorityCatalog = [
+        {
+          id: 'watched-1',
+          title: 'Appa Kutty',
+          genres: ['Crime', 'Thriller', 'Drama'],
+          director: 'Director A',
+          cast: [{ name: 'Anil Kapoor', role: 'Lead' }],
+          similarityKeywords: ['mystery', 'investigation', 'family', 'twist'],
+          description: 'A tense investigation thriller with family secrets and twists.',
+          rating: 8.0
+        },
+        {
+          id: 'content-clone',
+          title: 'Drishyam 3',
+          genres: ['Crime', 'Thriller', 'Drama'],
+          director: 'Director A',
+          cast: [{ name: 'Mohanlal', role: 'Lead' }],
+          similarityKeywords: ['mystery', 'investigation', 'family', 'twist'],
+          description: 'A tense investigation thriller with family secrets and twists.',
+          rating: 8.5
+        },
+        {
+          id: 'actor-match',
+          title: 'War 2',
+          genres: ['Action'],
+          director: 'Director B',
+          cast: [{ name: 'Anil Kapoor', role: 'Supporting' }],
+          similarityKeywords: ['spy', 'action'],
+          description: 'An action espionage thriller.',
+          rating: 7.0
+        }
+      ];
+
+      const recEngine = new ContentBasedKNNRecommender();
+      recEngine.fit(priorityCatalog);
+      const recs = recEngine.getPersonalizedRecommendations({
+        watchedMovieIds: ['watched-1'],
+        k: 5
+      });
+
+      expect(recs.map((r) => r.id)).toEqual(['actor-match', 'content-clone']);
+      expect(recs[0].matchReasons[0]).toContain('Also stars Anil Kapoor');
+      expect(recs[1].matchReasons[0]).toContain('Because you watched');
+      expect(recs[0].matchPercentage).toBeGreaterThanOrEqual(recs[1].matchPercentage);
+    });
   });
 });
