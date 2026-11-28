@@ -1,9 +1,12 @@
 import React, { useEffect } from 'react';
-import { X, Star, Clock, Calendar, Bookmark, BookmarkCheck, Play } from 'lucide-react';
+import { X, Star, Clock, Calendar, Bookmark, BookmarkCheck, Tv } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import { useMovies } from '../context/MovieContext';
+import { StreamPlayer } from './StreamPlayer';
 
 export const TrailerModal = () => {
-  const { activeTrailerMovie, closeTrailer, toggleWatchlist, isInWatchlist } = useMovies();
+  const { activeTrailerMovie, closeTrailer, openSaveToPlaylist, isInAnyPlaylist } = useMovies();
+  const navigate = useNavigate();
 
   useEffect(() => {
     const handleKeyDown = (e) => {
@@ -21,7 +24,13 @@ export const TrailerModal = () => {
 
   if (!activeTrailerMovie) return null;
 
-  const isSaved = isInWatchlist(activeTrailerMovie.id);
+  const isSaved = isInAnyPlaylist(activeTrailerMovie.id);
+
+  const handleOpenTheater = () => {
+    const targetId = activeTrailerMovie.id;
+    closeTrailer();
+    navigate(`/watch/${targetId}`);
+  };
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 md:p-6 bg-black/85 backdrop-blur-md animate-in fade-in duration-200">
@@ -32,48 +41,40 @@ export const TrailerModal = () => {
         role="dialog"
         aria-modal="true"
         aria-labelledby="trailer-modal-title"
-        className="relative w-full max-w-4xl bg-cinema-850 border border-cinema-700/60 rounded-2xl overflow-hidden shadow-2xl z-10 flex flex-col max-h-[92vh]"
+        className="relative w-full max-w-4xl glass-panel rounded-2xl overflow-hidden shadow-theater z-10 flex flex-col max-h-[92vh]"
       >
         {/* Header Bar */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-cinema-700/50 bg-cinema-900/90">
-          <div className="flex items-center gap-3">
-            <span className="w-2.5 h-2.5 rounded-full bg-cinema-accent animate-ping" />
-            <h3 id="trailer-modal-title" className="font-bold text-white text-base md:text-lg truncate">
-              {activeTrailerMovie.title} — Official Trailer
+        <div className="flex items-center justify-between px-5 py-3.5 border-b border-white/10 bg-cinema-950/90">
+          <div className="flex items-center gap-3 min-w-0">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-cinema-accent/15 border border-cinema-accent/30 text-[10px] font-bold uppercase tracking-wider text-cinema-accent shrink-0">
+              <Tv className="w-3 h-3" />
+              Movie+ Stream
+            </span>
+            <h3 id="trailer-modal-title" className="font-bold text-white text-sm md:text-base truncate">
+              {activeTrailerMovie.title}
             </h3>
           </div>
           <button
             onClick={closeTrailer}
-            className="p-1.5 rounded-lg bg-cinema-800 text-slate-300 hover:text-white hover:bg-cinema-700 transition-colors"
-            aria-label="Close trailer"
+            className="p-1.5 rounded-lg bg-white/5 text-slate-300 hover:text-white hover:bg-white/15 transition-colors"
+            aria-label="Close stream player"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        {/* Video Player Area */}
-        <div className="relative w-full aspect-video bg-black flex items-center justify-center overflow-hidden">
-          {activeTrailerMovie.trailerId ? (
-            <iframe
-              className="w-full h-full border-0"
-              src={`https://www.youtube-nocookie.com/embed/${activeTrailerMovie.trailerId}?autoplay=1&rel=0&modestbranding=1`}
-              title={`${activeTrailerMovie.title} Trailer`}
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-              allowFullScreen
-            />
-          ) : (
-            <div className="flex flex-col items-center justify-center text-slate-400 p-8 text-center">
-              <Play className="w-12 h-12 text-cinema-accent mb-3 animate-pulse" />
-              <p className="text-white font-semibold">Official Trailer Preview</p>
-              <p className="text-sm text-slate-400 mt-1">Cinematic high-definition teaser preview</p>
-            </div>
-          )}
-        </div>
+        {/* In-House Movie+ Range-Streaming Player */}
+        <StreamPlayer
+          movie={activeTrailerMovie}
+          compact={true}
+          autoPlay={true}
+          onOpenTheater={handleOpenTheater}
+        />
 
         {/* Info & Metadata Footer */}
-        <div className="p-5 overflow-y-auto bg-cinema-900/95 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border-t border-cinema-700/40">
+        <div className="p-5 overflow-y-auto bg-cinema-950/95 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border-t border-white/10">
           <div className="space-y-1.5 max-w-xl">
-            <div className="flex items-center gap-3 text-xs md:text-sm text-slate-300">
+            <div className="flex flex-wrap items-center gap-3 text-xs md:text-sm text-slate-300 tabular-nums">
               <span className="flex items-center text-cinema-gold font-bold">
                 <Star className="w-4 h-4 fill-cinema-gold mr-1" />
                 {activeTrailerMovie.rating}
@@ -89,7 +90,7 @@ export const TrailerModal = () => {
                 {activeTrailerMovie.runtime}
               </span>
               <span>•</span>
-              <span className="px-2 py-0.5 rounded bg-cinema-800 text-xs border border-cinema-700 text-slate-300">
+              <span className="px-2 py-0.5 rounded bg-white/5 text-xs border border-white/10 text-slate-300">
                 {activeTrailerMovie.genres?.slice(0, 2).join(' / ')}
               </span>
             </div>
@@ -98,24 +99,32 @@ export const TrailerModal = () => {
             </p>
           </div>
 
-          <div className="flex items-center gap-3 w-full md:w-auto shrink-0">
+          <div className="flex items-center gap-2.5 w-full md:w-auto shrink-0">
             <button
-              onClick={() => toggleWatchlist(activeTrailerMovie.id)}
-              className={`flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-medium text-sm transition-all w-full md:w-auto ${
+              onClick={handleOpenTheater}
+              className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-semibold text-xs sm:text-sm bg-cinema-accent hover:bg-cinema-accentHover text-white shadow-glow-red transition-all w-full md:w-auto"
+            >
+              <Tv className="w-4 h-4" />
+              Full Theater
+            </button>
+
+            <button
+              onClick={() => openSaveToPlaylist(activeTrailerMovie)}
+              className={`flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-medium text-xs sm:text-sm transition-all w-full md:w-auto ${
                 isSaved
-                  ? 'bg-cinema-700 text-emerald-400 border border-emerald-500/30 hover:bg-cinema-600'
+                  ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/30'
                   : 'bg-white text-slate-900 hover:bg-slate-200'
               }`}
             >
               {isSaved ? (
                 <>
                   <BookmarkCheck className="w-4 h-4 text-emerald-400" />
-                  Saved to Watchlist
+                  Saved
                 </>
               ) : (
                 <>
                   <Bookmark className="w-4 h-4" />
-                  Add to Watchlist
+                  Save / Playlist
                 </>
               )}
             </button>
