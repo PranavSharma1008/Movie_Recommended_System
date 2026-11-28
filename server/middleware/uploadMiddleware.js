@@ -1,7 +1,12 @@
 import multer from 'multer';
 import path from 'path';
+import fs from 'fs';
+import { fileURLToPath } from 'url';
 
-// Configure Multer Disk Storage
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+// Configure Multer Disk Storage for User Avatars
 const storage = multer.diskStorage({
   destination(req, file, cb) {
     cb(null, 'uploads/');
@@ -29,4 +34,37 @@ export const uploadAvatar = multer({
   storage,
   limits: { fileSize: 5 * 1024 * 1024 }, // 5 MB max
   fileFilter
+});
+
+// Configure Multer Disk Storage for Movie+ Trailer/Video Streams
+const trailerDir = path.resolve(__dirname, '../media/trailers');
+const trailerStorage = multer.diskStorage({
+  destination(req, file, cb) {
+    if (!fs.existsSync(trailerDir)) {
+      fs.mkdirSync(trailerDir, { recursive: true });
+    }
+    cb(null, trailerDir);
+  },
+  filename(req, file, cb) {
+    const safeId = String(req.params.id || 'video').replace(/[^a-zA-Z0-9_-]/g, '') || 'video';
+    const ext = path.extname(file.originalname).toLowerCase() || '.mp4';
+    cb(null, `${safeId}${ext}`);
+  }
+});
+
+const videoFilter = (req, file, cb) => {
+  const allowedExts = /mp4|webm|mov|m4v/;
+  const ext = allowedExts.test(path.extname(file.originalname).toLowerCase());
+  const mime = /^video\/(mp4|webm|quicktime|x-m4v)$/i.test(file.mimetype);
+
+  if (ext && mime) {
+    return cb(null, true);
+  }
+  cb(new Error('Only video files (MP4, WebM, MOV) are allowed'));
+};
+
+export const uploadTrailerVideo = multer({
+  storage: trailerStorage,
+  limits: { fileSize: 150 * 1024 * 1024 }, // 150 MB max
+  fileFilter: videoFilter
 });

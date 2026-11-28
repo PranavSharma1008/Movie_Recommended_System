@@ -18,7 +18,7 @@ mongoose.connection.on('error', (err) => {
  * Connect to MongoDB with exponential backoff retry loop
  */
 export const connectDB = async (retries = 3, delayMs = 1500) => {
-  const mongoUri = process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/cinepulse_db';
+  const mongoUri = process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/movieplus_db';
 
   for (let attempt = 1; attempt <= retries; attempt++) {
     try {

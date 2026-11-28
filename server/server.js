@@ -22,6 +22,8 @@ import movieRoutes from './routes/movieRoutes.js';
 import recommendationRoutes from './routes/recommendationRoutes.js';
 import watchlistRoutes from './routes/watchlistRoutes.js';
 import uploadRoutes from './routes/uploadRoutes.js';
+import streamRoutes from './routes/streamRoutes.js';
+import playlistRoutes from './routes/playlistRoutes.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -68,6 +70,7 @@ app.get('/api/health', (req, res) => {
     service: 'Movie+ Recommendation API & Express REST Server',
     knnEngineTrained: globalKNNRecommender.isTrained,
     emailVerificationEnabled: true,
+    nativeStreamingEnabled: true,
     timestamp: new Date().toISOString()
   });
 });
@@ -78,6 +81,8 @@ app.use('/api/movies', movieRoutes);
 app.use('/api/recommendations', recommendationRoutes);
 app.use('/api/watchlist', watchlistRoutes);
 app.use('/api/upload', uploadRoutes);
+app.use('/api/stream', streamRoutes);
+app.use('/api/playlists', playlistRoutes);
 
 // 7. Error Handling Middleware
 app.use(notFound);

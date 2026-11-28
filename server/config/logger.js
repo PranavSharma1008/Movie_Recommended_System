@@ -18,7 +18,7 @@ const customFormat = printf(({ level, message, timestamp, stack }) => {
 });
 
 const fileRotateTransport = new winston.transports.DailyRotateFile({
-  filename: 'logs/cinepulse-%DATE%.log',
+  filename: 'logs/movieplus-%DATE%.log',
   datePattern: 'YYYY-MM-DD',
   zippedArchive: true,
   maxSize: '10m',

@@ -21,7 +21,7 @@ export const protect = async (req, res, next) => {
   try {
     const decoded = jwt.verify(
       token,
-      process.env.JWT_SECRET || 'cinepulse_super_secret_jwt_key_2026_academic_demo'
+      process.env.JWT_SECRET || 'movieplus_super_secret_jwt_key_2026_academic_demo'
     );
     req.user = await User.findById(decoded.id);
 
@@ -50,7 +50,7 @@ export const optionalAuth = async (req, res, next) => {
       const token = req.headers.authorization.split(' ')[1];
       const decoded = jwt.verify(
         token,
-        process.env.JWT_SECRET || 'cinepulse_super_secret_jwt_key_2026_academic_demo'
+        process.env.JWT_SECRET || 'movieplus_super_secret_jwt_key_2026_academic_demo'
       );
       req.user = await User.findById(decoded.id);
     } catch {
