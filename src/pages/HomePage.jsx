@@ -1,7 +1,21 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
+import { Compass } from 'lucide-react';
 import { HeroBanner } from '../components/HeroBanner';
 import { MovieCarousel } from '../components/MovieCarousel';
 import { useMovies } from '../context/MovieContext';
+
+const QUICK_GENRE_PILLS = [
+  { label: 'All Cinema', to: '/discover' },
+  { label: 'Indian Cinema', to: '/discover?genre=Indian+Cinema' },
+  { label: 'Sci-Fi', to: '/discover?genre=Science+Fiction' },
+  { label: 'Action', to: '/discover?genre=Action' },
+  { label: 'Thriller', to: '/discover?genre=Thriller' },
+  { label: 'Drama', to: '/discover?genre=Drama' },
+  { label: 'Comedy', to: '/discover?genre=Comedy' },
+  { label: 'Crime', to: '/discover?genre=Crime' },
+  { label: 'Animation', to: '/discover?genre=Animation' }
+];
 
 export const HomePage = () => {
   const {
@@ -19,25 +33,42 @@ export const HomePage = () => {
       {/* Cinematic Hero Spotlight Banner */}
       <HeroBanner />
 
-      {/* Main Content Movie Sections */}
-      <div className="relative z-20 -mt-10 sm:-mt-16 space-y-2">
-        {/* Recommended For You Section */}
-        <div className="bg-gradient-to-b from-transparent via-cinema-900/40 to-transparent">
-          <MovieCarousel
-            title="Recommended For You"
-            subtitle={
-              (watched || []).length > 0
-                ? 'AI-tailored matches based on your watched films & content-similarity vectors'
-                : 'Diverse discovery selections — watch and mark any movie to unlock personalized recommendations!'
-            }
-            movies={(personalizedRecommendations || []).slice(0, 10)}
-            viewAllLink="/recommendations"
-            badge="AI Powered"
-            showMatchScore={true}
-          />
+      {/* Quick Editorial Navigation Strip */}
+      <div className="relative z-20 -mt-6 sm:-mt-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="glass-panel rounded-2xl p-3 sm:p-4 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400 shrink-0 mr-1">
+              <Compass className="w-3.5 h-3.5 text-cinema-cyan" />
+              Browse:
+            </span>
+            {QUICK_GENRE_PILLS.map((pill) => (
+              <Link
+                key={pill.label}
+                to={pill.to}
+                className="px-3 py-1.5 rounded-xl bg-white/[0.05] hover:bg-cinema-accent text-slate-200 hover:text-white border border-white/[0.08] text-xs font-semibold whitespace-nowrap transition-all"
+              >
+                {pill.label}
+              </Link>
+            ))}
+          </div>
         </div>
+      </div>
 
-        {/* Trending Movies */}
+      {/* Main Content Movie Sections */}
+      <div className="relative z-20 space-y-2 pt-2">
+        <MovieCarousel
+          title="Recommended For You"
+          subtitle={
+            (watched || []).length > 0
+              ? 'AI-tailored matches based on your watched films & content-similarity vectors'
+              : 'Diverse discovery selections — watch and mark any movie to unlock personalized recommendations!'
+          }
+          movies={(personalizedRecommendations || []).slice(0, 10)}
+          viewAllLink="/recommendations"
+          badge="AI Powered"
+          showMatchScore={true}
+        />
+
         <MovieCarousel
           title="Trending Movies"
           subtitle="What cinema lovers and critics are actively watching right now"
@@ -46,7 +77,6 @@ export const HomePage = () => {
           badge="Top Trending"
         />
 
-        {/* Indian Cinema & Bollywood Hits */}
         {indianMovies && indianMovies.length > 0 && (
           <MovieCarousel
             title="Indian Cinema & Blockbusters"
@@ -57,7 +87,6 @@ export const HomePage = () => {
           />
         )}
 
-        {/* Popular Movies */}
         <MovieCarousel
           title="Popular Worldwide"
           subtitle="Blockbusters with massive audience viewership and global acclaim"
@@ -65,16 +94,14 @@ export const HomePage = () => {
           viewAllLink="/discover?sort=popularity"
         />
 
-        {/* Top Rated Masterpieces */}
         <MovieCarousel
           title="Top Rated Masterpieces"
-          subtitle="Highest scored cinema history classics rated 8.4+ by IMDb & audience consensus"
+          subtitle="Highest scored cinema history classics rated 8.4+ by audience consensus"
           movies={topRatedMovies}
           viewAllLink="/discover?sort=rating"
           badge="Critically Acclaimed"
         />
 
-        {/* Recently Released (2023 - 2024) */}
         <MovieCarousel
           title="Recently Released"
           subtitle="Fresh theatrical premieres and newly minted cinematic experiences"

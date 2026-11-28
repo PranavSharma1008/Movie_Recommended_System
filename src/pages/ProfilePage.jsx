@@ -150,7 +150,7 @@ export const ProfilePage = () => {
             {/* Interactive Camera Hover Overlay */}
             <label
               htmlFor="main-avatar-upload"
-              className="absolute inset-0 rounded-2xl bg-black/65 opacity-0 group-hover:opacity-100 flex flex-col items-center justify-center transition-all cursor-pointer backdrop-blur-xs text-white"
+              className="cinema-dark-surface absolute inset-0 rounded-2xl bg-black/65 opacity-0 group-hover:opacity-100 flex flex-col items-center justify-center transition-all cursor-pointer backdrop-blur-xs text-white"
               title="Click to add or change your photo"
             >
               <Camera className="w-6 h-6 text-white mb-1 group-hover:scale-110 transition-transform" />
