@@ -9,18 +9,18 @@ export default {
     extend: {
       colors: {
         cinema: {
-          950: '#07080b',
-          900: '#0b0c10',
-          850: '#101218',
-          800: '#141722',
-          750: '#1a1e2d',
-          700: '#212638',
-          600: '#2e354d',
-          500: '#434c6c',
+          950: '#050608',
+          900: '#090b10',
+          850: '#0f1219',
+          800: '#141822',
+          750: '#1a202c',
+          700: '#232938',
+          600: '#31394e',
+          500: '#495370',
           accent: '#e50914',
-          accentHover: '#b80710',
+          accentHover: '#c40812',
           gold: '#f5c518',
-          cyan: '#00d2ff'
+          cyan: '#22d3ee'
         }
       },
       fontFamily: {
@@ -29,14 +29,15 @@ export default {
       },
       backgroundImage: {
         'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
-        'hero-gradient': 'linear-gradient(to top, #0b0c10 5%, rgba(11, 12, 16, 0.7) 45%, rgba(11, 12, 16, 0.2) 100%)',
-        'card-gradient': 'linear-gradient(to top, rgba(11, 12, 16, 0.95) 0%, rgba(11, 12, 16, 0.4) 50%, rgba(11, 12, 16, 0) 100%)'
+        'hero-gradient': 'linear-gradient(to top, #050608 4%, rgba(5, 6, 8, 0.78) 42%, rgba(5, 6, 8, 0.18) 100%)',
+        'card-gradient': 'linear-gradient(to top, rgba(5, 6, 8, 0.96) 0%, rgba(5, 6, 8, 0.45) 55%, rgba(5, 6, 8, 0) 100%)'
       },
       boxShadow: {
-        'glow-red': '0 0 25px -5px rgba(229, 9, 20, 0.4)',
-        'glow-cyan': '0 0 25px -5px rgba(0, 210, 255, 0.35)',
-        'glow-gold': '0 0 25px -5px rgba(245, 197, 24, 0.35)',
-        'card': '0 10px 25px -5px rgba(0, 0, 0, 0.6), 0 8px 10px -6px rgba(0, 0, 0, 0.5)',
+        'glow-red': '0 10px 30px -6px rgba(229, 9, 20, 0.45)',
+        'glow-cyan': '0 10px 30px -6px rgba(34, 211, 238, 0.35)',
+        'glow-gold': '0 10px 30px -6px rgba(245, 197, 24, 0.35)',
+        'card': '0 16px 36px -10px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(255, 255, 255, 0.06)',
+        'theater': '0 30px 70px -15px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(255, 255, 255, 0.08)'
       }
     },
   },

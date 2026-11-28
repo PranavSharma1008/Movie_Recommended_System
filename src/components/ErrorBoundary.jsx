@@ -22,9 +22,9 @@ export class ErrorBoundary extends React.Component {
 
   handleResetAndReload = () => {
     try {
-      // Clear cinepulse caches that could contain corrupted state
+      // Clear Movie+ local caches that could contain corrupted state
       Object.keys(localStorage).forEach((key) => {
-        if (key.startsWith('cinepulse_')) {
+        if (key.startsWith('movieplus_') || key.startsWith('cinepulse_')) {
           localStorage.removeItem(key);
         }
       });
