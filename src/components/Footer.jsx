@@ -1,55 +1,56 @@
 import React from 'react';
-import { Film, Compass, Bookmark, User, ShieldCheck } from 'lucide-react';
+import { Film, Compass, Bookmark, User, Sparkles } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { BrandLogo } from './BrandLogo';
 
 export const Footer = () => {
   return (
-    <footer className="mt-20 border-t border-cinema-800 bg-cinema-950/80 backdrop-blur-md pt-12 pb-8 text-slate-400 text-xs">
+    <footer className="mt-24 border-t border-white/[0.08] bg-cinema-950/95 backdrop-blur-xl pt-12 pb-8 text-slate-300 text-xs">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-10">
-          {/* Brand & Project Info */}
-          <div className="md:col-span-2 space-y-3">
+          {/* Brand & Tagline */}
+          <div className="md:col-span-2 space-y-4">
             <BrandLogo size="md" />
 
-            <p className="text-slate-300 leading-relaxed max-w-md">
-              Your premier destination for cinema discovery, curated world masterpieces, and intelligent content-based movie recommendations.
+            <p className="text-sm font-semibold text-slate-200 leading-relaxed max-w-md">
+              Your destination for curated global &amp; Indian cinema, personalized recommendations, and seamless theater streaming.
             </p>
-
-            <div className="flex items-center gap-2 text-[11px] text-slate-400 pt-1">
-              <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
-              <span>Full-Stack Architecture • Secure JWT Authentication & TMDB Sync</span>
-            </div>
           </div>
 
           {/* Quick Navigation Links */}
           <div>
-            <h4 className="font-semibold text-white uppercase tracking-wider text-[11px] mb-3">
+            <h4 className="font-bold text-white uppercase tracking-wider text-xs mb-3.5">
               Navigation
             </h4>
-            <ul className="space-y-2">
+            <ul className="space-y-2.5 font-semibold">
               <li>
-                <Link to="/" className="hover:text-cinema-cyan transition-colors flex items-center gap-1.5">
+                <Link to="/" className="text-slate-300 hover:text-white transition-colors flex items-center gap-2">
                   <Film className="w-3.5 h-3.5 text-cinema-accent" />
                   <span>Home</span>
                 </Link>
               </li>
               <li>
-                <Link to="/discover" className="hover:text-cinema-cyan transition-colors flex items-center gap-1.5">
+                <Link to="/discover" className="text-slate-300 hover:text-white transition-colors flex items-center gap-2">
                   <Compass className="w-3.5 h-3.5 text-cinema-cyan" />
-                  <span>Discover Catalog</span>
+                  <span>Discover Movies</span>
                 </Link>
               </li>
               <li>
-                <Link to="/watchlist" className="hover:text-cinema-cyan transition-colors flex items-center gap-1.5">
+                <Link to="/recommendations" className="text-slate-300 hover:text-white transition-colors flex items-center gap-2">
+                  <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+                  <span>For You</span>
+                </Link>
+              </li>
+              <li>
+                <Link to="/watchlist" className="text-slate-300 hover:text-white transition-colors flex items-center gap-2">
                   <Bookmark className="w-3.5 h-3.5 text-cinema-accent" />
-                  <span>My Watchlist</span>
+                  <span>Watchlist &amp; Playlists</span>
                 </Link>
               </li>
               <li>
-                <Link to="/profile" className="hover:text-cinema-cyan transition-colors flex items-center gap-1.5">
-                  <User className="w-3.5 h-3.5 text-slate-400" />
-                  <span>Profile & Preferences</span>
+                <Link to="/profile" className="text-slate-300 hover:text-white transition-colors flex items-center gap-2">
+                  <User className="w-3.5 h-3.5 text-slate-300" />
+                  <span>Profile</span>
                 </Link>
               </li>
             </ul>
@@ -57,28 +58,28 @@ export const Footer = () => {
 
           {/* Explore Genres */}
           <div>
-            <h4 className="font-semibold text-white uppercase tracking-wider text-[11px] mb-3">
+            <h4 className="font-bold text-white uppercase tracking-wider text-xs mb-3.5">
               Popular Genres
             </h4>
-            <ul className="space-y-2">
+            <ul className="space-y-2.5 font-semibold">
               <li>
-                <Link to="/discover?genre=Indian+Cinema" className="hover:text-cinema-cyan transition-colors">
-                  Indian Cinema & Bollywood
+                <Link to="/discover?genre=Indian+Cinema" className="text-slate-300 hover:text-white transition-colors">
+                  Indian Cinema &amp; Bollywood
                 </Link>
               </li>
               <li>
-                <Link to="/discover?genre=Action" className="hover:text-cinema-cyan transition-colors">
-                  Action & Thriller
+                <Link to="/discover?genre=Action" className="text-slate-300 hover:text-white transition-colors">
+                  Action &amp; Thriller
                 </Link>
               </li>
               <li>
-                <Link to="/discover?genre=Science+Fiction" className="hover:text-cinema-cyan transition-colors">
-                  Science Fiction & Space
+                <Link to="/discover?genre=Science+Fiction" className="text-slate-300 hover:text-white transition-colors">
+                  Science Fiction &amp; Space
                 </Link>
               </li>
               <li>
-                <Link to="/discover?genre=Drama" className="hover:text-cinema-cyan transition-colors">
-                  Drama & Masterpieces
+                <Link to="/discover?genre=Drama" className="text-slate-300 hover:text-white transition-colors">
+                  Drama &amp; Classics
                 </Link>
               </li>
             </ul>
@@ -86,12 +87,12 @@ export const Footer = () => {
         </div>
 
         {/* Bottom Bar */}
-        <div className="pt-6 border-t border-cinema-800/80 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-slate-400">
-          <p>© 2026 Movie+ Recommendation System. All rights reserved.</p>
+        <div className="pt-6 border-t border-white/[0.08] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs font-semibold text-slate-300">
+          <p>© 2026 Movie+. All rights reserved.</p>
           <div className="flex items-center gap-2">
-            <span>Powered by TMDB</span>
+            <span className="text-white font-bold">Curated Cinema</span>
             <span>•</span>
-            <span className="text-slate-300">Content-Based Recommendation Engine</span>
+            <span className="text-slate-300">Personalized Discovery</span>
           </div>
         </div>
       </div>

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Film, Star, Play, Bookmark, BookmarkCheck, Eye, EyeOff, Calendar, Clock } from 'lucide-react';
+import { Film, Star, Play, Bookmark, BookmarkCheck, Eye, EyeOff, Calendar, Clock, Tv } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { MovieCard } from './MovieCard';
 import { MoviePoster } from './MoviePoster';
@@ -12,7 +12,7 @@ export const MovieGrid = ({
   emptyMessage = "No movies found matching your criteria."
 }) => {
   const navigate = useNavigate();
-  const { toggleWatchlist, isInWatchlist, toggleWatched, isWatched, openTrailer } = useMovies();
+  const { isInAnyPlaylist, openSaveToPlaylist, toggleWatched, isWatched, openTrailer } = useMovies();
 
   if (!movies.length) {
     return (
@@ -30,13 +30,13 @@ export const MovieGrid = ({
     return (
       <div className="space-y-4">
         {movies.map((movie) => {
-          const isSaved = isInWatchlist(movie.id);
+          const isSaved = isInAnyPlaylist(movie.id);
           const watchedStatus = isWatched(movie.id);
 
           return (
             <div
               key={movie.id}
-              className="flex flex-col sm:flex-row items-start gap-4 p-4 rounded-2xl bg-cinema-850 border border-cinema-750/70 hover:border-cinema-600 transition-all hover:shadow-xl group"
+              className="flex flex-col sm:flex-row items-start gap-4 p-4 rounded-2xl surface-card hover:border-white/20 transition-all hover:shadow-xl group"
             >
               {/* Thumbnail */}
               <div
@@ -118,17 +118,25 @@ export const MovieGrid = ({
                 </div>
 
                 {/* Actions row */}
-                <div className="flex items-center gap-2 mt-4 pt-3 border-t border-cinema-800">
+                <div className="flex flex-wrap items-center gap-2 mt-4 pt-3 border-t border-white/10">
                   <button
-                    onClick={() => openTrailer(movie)}
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-cinema-accent hover:bg-cinema-accentHover text-white text-xs font-semibold shadow-md transition-all"
+                    onClick={() => navigate(`/watch/${movie.id}`)}
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-cinema-accent hover:bg-cinema-accentHover text-white text-xs font-semibold shadow-glow-red transition-all"
                   >
-                    <Play className="w-3.5 h-3.5 fill-white" />
-                    Trailer
+                    <Tv className="w-3.5 h-3.5" />
+                    Stream Theater
                   </button>
 
                   <button
-                    onClick={() => toggleWatchlist(movie.id)}
+                    onClick={() => openTrailer(movie)}
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-white text-xs font-semibold transition-all"
+                  >
+                    <Play className="w-3.5 h-3.5 fill-white" />
+                    Preview
+                  </button>
+
+                  <button
+                    onClick={() => openSaveToPlaylist(movie)}
                     className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-medium transition-all ${
                       isSaved
                         ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-300'
@@ -136,7 +144,7 @@ export const MovieGrid = ({
                     }`}
                   >
                     {isSaved ? <BookmarkCheck className="w-3.5 h-3.5 text-emerald-400" /> : <Bookmark className="w-3.5 h-3.5" />}
-                    {isSaved ? 'Watchlist' : 'Add to Watchlist'}
+                    {isSaved ? 'Saved' : 'Save / Playlist'}
                   </button>
 
                   <button

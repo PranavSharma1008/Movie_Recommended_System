@@ -18,7 +18,7 @@ export const MovieCarousel = ({
   const scroll = (direction) => {
     if (scrollContainerRef.current) {
       const { scrollLeft, clientWidth } = scrollContainerRef.current;
-      const scrollAmount = clientWidth * 0.75;
+      const scrollAmount = clientWidth * 0.78;
       scrollContainerRef.current.scrollTo({
         left: direction === 'left' ? scrollLeft - scrollAmount : scrollLeft + scrollAmount,
         behavior: 'smooth'
@@ -29,22 +29,23 @@ export const MovieCarousel = ({
   if (!movies.length) return null;
 
   return (
-    <section className="relative my-8 sm:my-12">
+    <section className="relative my-8 sm:my-12 group/carousel">
       {/* Header Row */}
-      <div className="flex items-end justify-between mb-4 px-4 sm:px-6 lg:px-8">
+      <div className="flex items-end justify-between mb-4 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
         <div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2.5">
+            <span className="w-1 h-6 rounded-full bg-cinema-accent shrink-0" />
+            <h2 className="font-display font-extrabold text-xl sm:text-2xl text-white tracking-tight">
+              {title}
+            </h2>
             {badge && (
-              <span className="px-2 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider bg-cinema-800 text-cinema-cyan border border-cinema-700">
+              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-white/[0.06] text-cinema-cyan border border-white/10">
                 {badge}
               </span>
             )}
-            <h2 className="font-display font-bold text-xl sm:text-2xl text-white tracking-tight">
-              {title}
-            </h2>
           </div>
           {subtitle && (
-            <p className="text-xs sm:text-sm text-slate-400 mt-0.5 font-normal">
+            <p className="text-xs sm:text-sm text-slate-400 mt-1 ml-3.5 font-normal">
               {subtitle}
             </p>
           )}
@@ -61,18 +62,17 @@ export const MovieCarousel = ({
             </Link>
           )}
 
-          {/* Nav arrow controls */}
-          <div className="hidden sm:flex items-center gap-1">
+          <div className="hidden sm:flex items-center gap-1.5">
             <button
               onClick={() => scroll('left')}
-              className="p-2 rounded-xl bg-cinema-800/80 hover:bg-cinema-700 text-slate-300 hover:text-white border border-cinema-700/60 transition-colors shadow-sm"
+              className="p-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.12] text-slate-300 hover:text-white border border-white/10 transition-colors"
               aria-label={`Scroll ${title} left`}
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
             <button
               onClick={() => scroll('right')}
-              className="p-2 rounded-xl bg-cinema-800/80 hover:bg-cinema-700 text-slate-300 hover:text-white border border-cinema-700/60 transition-colors shadow-sm"
+              className="p-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.12] text-slate-300 hover:text-white border border-white/10 transition-colors"
               aria-label={`Scroll ${title} right`}
             >
               <ChevronRight className="w-4 h-4" />
@@ -82,23 +82,25 @@ export const MovieCarousel = ({
       </div>
 
       {/* Horizontal Carousel Track */}
-      <div
-        ref={scrollContainerRef}
-        className="flex gap-4 sm:gap-5 overflow-x-auto no-scrollbar scroll-smooth px-4 sm:px-6 lg:px-8 py-2"
-      >
-        {displayMovies.map((movie) => (
-          <div
-            key={movie.id}
-            className="w-[180px] sm:w-[220px] md:w-[240px] shrink-0"
-          >
-            <MovieCard
-              movie={movie}
-              showMatchScore={showMatchScore}
-              matchScore={movie.matchPercentage}
-              matchReason={movie.matchReasons?.[0] || movie.matchReason}
-            />
-          </div>
-        ))}
+      <div className="max-w-[1440px] mx-auto">
+        <div
+          ref={scrollContainerRef}
+          className="flex gap-4 sm:gap-5 overflow-x-auto no-scrollbar scroll-smooth px-4 sm:px-6 lg:px-8 py-2 carousel-mask"
+        >
+          {displayMovies.map((movie) => (
+            <div
+              key={movie.id}
+              className="w-[170px] sm:w-[210px] md:w-[230px] shrink-0"
+            >
+              <MovieCard
+                movie={movie}
+                showMatchScore={showMatchScore}
+                matchScore={movie.matchPercentage}
+                matchReason={movie.matchReasons?.[0] || movie.matchReason}
+              />
+            </div>
+          ))}
+        </div>
       </div>
     </section>
   );
