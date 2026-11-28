@@ -116,7 +116,7 @@ export const LoginPage = () => {
   };
 
   return (
-    <div className="relative min-h-screen flex items-center justify-center p-4 py-16 overflow-hidden">
+    <div className="cinema-dark-surface relative min-h-screen flex items-center justify-center p-4 py-16 overflow-hidden bg-cinema-950">
       {/* Background cinematic backdrop with dark wash */}
       <div className="absolute inset-0 z-0">
         <img
@@ -127,28 +127,43 @@ export const LoginPage = () => {
         <div className="absolute inset-0 bg-gradient-to-t from-cinema-900 via-cinema-950/85 to-cinema-900" />
       </div>
 
+      {/* Subtle ambient cinema glow behind auth card */}
+      <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
+        <div className="absolute -top-24 left-1/2 -translate-x-1/2 w-[540px] h-[320px] rounded-full bg-cinema-accent/15 blur-[120px]" />
+        <div className="absolute -bottom-24 right-1/4 w-[420px] h-[280px] rounded-full bg-cinema-cyan/10 blur-[120px]" />
+      </div>
+
       {/* Main Auth Container */}
       <div className="relative z-10 w-full max-w-md mx-auto">
         {/* Brand Header */}
-        <div className="text-center mb-6 flex flex-col items-center">
-          <BrandLogo size="lg" to={null} className="justify-center mb-2" />
+        <div className="text-center mb-7 flex flex-col items-center">
+          <BrandLogo size="lg" to="/" className="justify-center mb-2.5" />
+          <h1 className="font-display font-bold text-lg text-white tracking-tight">
+            {step === 'verify'
+              ? 'Email Verification'
+              : isRegister
+              ? 'Create Your Account'
+              : 'Welcome Back'}
+          </h1>
           <p className="text-xs text-slate-400 mt-1">
-            Personalized Movie Recommendation Engine & Streaming Hub
+            {step === 'verify'
+              ? 'Confirm your email address to continue'
+              : 'Curated cinema & personalized recommendations'}
           </p>
         </div>
 
         {/* Auth Glass Card */}
-        <div className="glass-panel p-6 sm:p-8 rounded-3xl border border-cinema-700/80 shadow-2xl backdrop-blur-xl">
+        <div className="p-6 sm:p-8 rounded-3xl bg-cinema-900/85 border border-white/10 shadow-2xl backdrop-blur-xl">
           {step === 'form' ? (
             <>
               {/* Tab Switcher */}
-              <div className="flex p-1 rounded-xl bg-cinema-900/90 border border-cinema-750 mb-6">
+              <div className="flex p-1 rounded-xl bg-cinema-950/80 border border-white/10 mb-6">
                 <button
                   type="button"
                   onClick={() => setIsRegister(false)}
-                  className={`flex-1 py-2 text-xs font-bold rounded-lg transition-all ${
+                  className={`flex-1 py-2.5 text-xs font-bold rounded-lg transition-all ${
                     !isRegister
-                      ? 'bg-cinema-800 text-white shadow-md'
+                      ? 'bg-cinema-800 text-white shadow-md border border-white/10'
                       : 'text-slate-400 hover:text-white'
                   }`}
                 >
@@ -157,9 +172,9 @@ export const LoginPage = () => {
                 <button
                   type="button"
                   onClick={() => setIsRegister(true)}
-                  className={`flex-1 py-2 text-xs font-bold rounded-lg transition-all ${
+                  className={`flex-1 py-2.5 text-xs font-bold rounded-lg transition-all ${
                     isRegister
-                      ? 'bg-cinema-800 text-white shadow-md'
+                      ? 'bg-cinema-800 text-white shadow-md border border-white/10'
                       : 'text-slate-400 hover:text-white'
                   }`}
                 >
@@ -167,15 +182,12 @@ export const LoginPage = () => {
                 </button>
               </div>
 
-              {/* Privacy Notice Banner */}
-              <div className="mb-5 px-3 py-2 rounded-xl bg-cinema-800/60 border border-cinema-700/60 flex items-center gap-2 text-[11px] text-slate-300">
-                <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
-                <span>
-                  {isRegister 
-                    ? 'Registration requires 6-digit email verification via secure Gmail SMTP.' 
-                    : 'Protected by encrypted JWT sessions & email authentication.'}
-                </span>
-              </div>
+              {isRegister && (
+                <div className="mb-5 px-3.5 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 flex items-center gap-2.5 text-[11px] text-slate-300">
+                  <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
+                  <span>We&apos;ll send a 6-digit verification code to confirm your email.</span>
+                </div>
+              )}
 
               {/* Credentials Form */}
               <form onSubmit={handleSubmit} className="space-y-4">
@@ -185,14 +197,15 @@ export const LoginPage = () => {
                       Full Name
                     </label>
                     <div className="relative">
-                      <User className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />
+                      <User className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
                       <input
                         id="auth-name"
                         type="text"
                         required={isRegister}
+                        placeholder="Enter your full name"
                         value={name}
                         onChange={(e) => setName(e.target.value)}
-                        className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-cinema-900/80 border border-cinema-700 text-white placeholder-slate-500 text-sm focus:outline-none focus:border-cinema-accent"
+                        className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-cinema-950/70 border border-white/10 text-white placeholder-slate-500 text-sm focus:outline-none focus:border-cinema-accent transition-colors"
                       />
                     </div>
                   </div>
@@ -203,38 +216,38 @@ export const LoginPage = () => {
                     Email Address
                   </label>
                   <div className="relative">
-                    <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />
+                    <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
                     <input
                       id="auth-email"
                       type="email"
                       required
+                      placeholder="you@example.com"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-cinema-900/80 border border-cinema-700 text-white placeholder-slate-500 text-sm focus:outline-none focus:border-cinema-accent"
+                      className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-cinema-950/70 border border-white/10 text-white placeholder-slate-500 text-sm focus:outline-none focus:border-cinema-accent transition-colors"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <div className="flex items-center justify-between mb-1.5">
-                    <label htmlFor="auth-password" className="block text-xs font-semibold text-slate-300">
-                      Password
-                    </label>
-                  </div>
+                  <label htmlFor="auth-password" className="block text-xs font-semibold text-slate-300 mb-1.5">
+                    Password
+                  </label>
                   <div className="relative">
-                    <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />
+                    <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
                     <input
                       id="auth-password"
                       type={showPassword ? 'text' : 'password'}
                       required
+                      placeholder="Enter your password"
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
-                      className="w-full pl-10 pr-10 py-2.5 rounded-xl bg-cinema-900/80 border border-cinema-700 text-white placeholder-slate-500 text-sm focus:outline-none focus:border-cinema-accent"
+                      className="w-full pl-10 pr-10 py-2.5 rounded-xl bg-cinema-950/70 border border-white/10 text-white placeholder-slate-500 text-sm focus:outline-none focus:border-cinema-accent transition-colors"
                     />
                     <button
                       type="button"
                       onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-3 top-3 text-slate-400 hover:text-white"
+                      className="absolute right-3 top-3 text-slate-400 hover:text-white transition-colors"
                       aria-label={showPassword ? 'Hide password' : 'Show password'}
                     >
                       {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -242,17 +255,16 @@ export const LoginPage = () => {
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between text-xs pt-1">
-                  <label className="flex items-center gap-2 text-slate-400 cursor-pointer">
+                <div className="flex items-center text-xs pt-1">
+                  <label className="flex items-center gap-2 text-slate-400 hover:text-slate-200 cursor-pointer transition-colors">
                     <input
                       type="checkbox"
                       checked={rememberMe}
                       onChange={(e) => setRememberMe(e.target.checked)}
-                      className="rounded border-cinema-700 text-cinema-accent focus:ring-0 bg-cinema-900"
+                      className="rounded border-white/20 text-cinema-accent focus:ring-0 bg-cinema-950"
                     />
-                    <span>Remember session</span>
+                    <span>Keep me signed in</span>
                   </label>
-                  <span className="text-slate-400">SMTP Verified</span>
                 </div>
 
                 <button
@@ -270,13 +282,6 @@ export const LoginPage = () => {
                   )}
                 </button>
               </form>
-
-              {/* Security Guarantee Notice */}
-              <div className="mt-6 pt-4 border-t border-cinema-700/60 text-center">
-                <p className="text-[11px] text-slate-400">
-                  Protected with encrypted JWT sessions & secure email verification.
-                </p>
-              </div>
             </>
           ) : (
             /* ========================================================= */
